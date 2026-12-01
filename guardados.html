@@ -54,9 +54,85 @@ const SUPABASE_KEY='sb_publishable_7-CKacj6-07FxsnDRJSUPQ_-hvijNYm';
 const BUCKET='provider-media';
 const client=window.supabase?.createClient?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
 let user=null,items=[],activeFilter='all';
+
 const $=id=>document.getElementById(id);
+
+// Idioma partilhado com index.html e servicos.html.
+const LANGS={
+ pt:{},
+ en:{
+  'NexaServ — Guardados':'NexaServ — Saved items','Mural':'Feed','Profissionais':'Professionals',
+  'Guardados':'Saved items','Publicações, perfis e serviços que guardaste. Só tu podes ver esta lista.':'Posts, profiles and services you have saved. Only you can see this list.',
+  'Filtrar guardados':'Filter saved items','Tudo':'All','Publicações':'Posts','Serviços':'Services',
+  'A carregar os teus Guardados...':'Loading your saved items...','NexaServ — Os teus conteúdos, num só lugar.':'NexaServ — Your content, all in one place.',
+  'Publicação':'Post','Profissional':'Professional','Serviço':'Service','Publicação NexaServ':'NexaServ post',
+  'Ver no mural':'View in feed','Ver perfil':'View profile','Ver serviços':'View services','Retirar':'Remove',
+  'Não há conteúdos nesta categoria.':'There is no content in this category.',
+  'Ainda não guardaste nenhum conteúdo.':'You have not saved anything yet.',
+  'Não foi possível ligar ao NexaServ.':'Could not connect to NexaServ.',
+  'Não foi possível carregar os Guardados. ':'Could not load saved items. ',
+  'Não foi possível retirar este conteúdo. ':'Could not remove this item. ',
+  'Conteúdo guardado':'Saved content'
+ },
+ es:{
+  'NexaServ — Guardados':'NexaServ — Guardados','Mural':'Muro','Profissionais':'Profesionales',
+  'Guardados':'Guardados','Publicações, perfis e serviços que guardaste. Só tu podes ver esta lista.':'Publicaciones, perfiles y servicios que has guardado. Solo tú puedes ver esta lista.',
+  'Filtrar guardados':'Filtrar guardados','Tudo':'Todo','Publicações':'Publicaciones','Serviços':'Servicios',
+  'A carregar os teus Guardados...':'Cargando tus elementos guardados...','NexaServ — Os teus conteúdos, num só lugar.':'NexaServ — Tu contenido, en un solo lugar.',
+  'Publicação':'Publicación','Profissional':'Profesional','Serviço':'Servicio','Publicação NexaServ':'Publicación de NexaServ',
+  'Ver no mural':'Ver en el muro','Ver perfil':'Ver perfil','Ver serviços':'Ver servicios','Retirar':'Quitar',
+  'Não há conteúdos nesta categoria.':'No hay contenido en esta categoría.',
+  'Ainda não guardaste nenhum conteúdo.':'Todavía no has guardado ningún contenido.',
+  'Não foi possível ligar ao NexaServ.':'No se pudo conectar con NexaServ.',
+  'Não foi possível carregar os Guardados. ':'No se pudieron cargar los elementos guardados. ',
+  'Não foi possível retirar este conteúdo. ':'No se pudo quitar este contenido. ',
+  'Conteúdo guardado':'Contenido guardado'
+ },
+ fr:{
+  'NexaServ — Guardados':'NexaServ — Éléments enregistrés','Mural':'Fil','Profissionais':'Professionnels',
+  'Guardados':'Enregistrés','Publicações, perfis e serviços que guardaste. Só tu podes ver esta lista.':'Publications, profils et services que vous avez enregistrés. Vous seul pouvez voir cette liste.',
+  'Filtrar guardados':'Filtrer les éléments enregistrés','Tudo':'Tout','Publicações':'Publications','Serviços':'Services',
+  'A carregar os teus Guardados...':'Chargement de vos éléments enregistrés...','NexaServ — Os teus conteúdos, num só lugar.':'NexaServ — Votre contenu, au même endroit.',
+  'Publicação':'Publication','Profissional':'Professionnel','Serviço':'Service','Publicação NexaServ':'Publication NexaServ',
+  'Ver no mural':'Voir dans le fil','Ver perfil':'Voir le profil','Ver serviços':'Voir les services','Retirar':'Retirer',
+  'Não há conteúdos nesta categoria.':'Aucun contenu dans cette catégorie.',
+  'Ainda não guardaste nenhum conteúdo.':'Vous n’avez encore rien enregistré.',
+  'Não foi possível ligar ao NexaServ.':'Impossible de se connecter à NexaServ.',
+  'Não foi possível carregar os Guardados. ':'Impossible de charger les éléments enregistrés. ',
+  'Não foi possível retirar este conteúdo. ':'Impossible de retirer ce contenu. ',
+  'Conteúdo guardado':'Contenu enregistré'
+ }
+};
+let currentLanguage=localStorage.getItem('nexaserv_language')||'pt';
+if(!LANGS[currentLanguage])currentLanguage='pt';
+const originalText=new WeakMap(),originalAttrs=new WeakMap();
+function tr(value){return LANGS[currentLanguage]?.[value]??value}
+function translatePage(){
+ document.documentElement.lang=currentLanguage;
+ document.title=tr('NexaServ — Guardados');
+ const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+ let node;
+ while(node=walker.nextNode()){
+  if(!originalText.has(node))originalText.set(node,node.nodeValue);
+  const original=originalText.get(node);
+  const translated=tr(original);
+  if(node.nodeValue!==translated)node.nodeValue=translated;
+ }
+ document.querySelectorAll('[aria-label],[title],alt').forEach(el=>{
+  for(const attr of ['aria-label','title','alt']){
+   if(!el.hasAttribute(attr))continue;
+   let values=originalAttrs.get(el);
+   if(!values){values={};originalAttrs.set(el,values)}
+   if(values[attr]===undefined)values[attr]=el.getAttribute(attr);
+   const translated=tr(values[attr]);
+   if(el.getAttribute(attr)!==translated)el.setAttribute(attr,translated);
+  }
+ });
+}
+const translationObserver=new MutationObserver(()=>translatePage());
+translationObserver.observe(document.body,{childList:true,subtree:true,characterData:true});
 function esc(value=''){return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function dateText(value){const d=new Date(value);return isNaN(d)?'':d.toLocaleString('pt-PT',{dateStyle:'medium',timeStyle:'short'})}
+function dateText(value){const d=new Date(value);const locale={pt:'pt-PT',en:'en-GB',es:'es-ES',fr:'fr-FR'}[currentLanguage]||'pt-PT';return isNaN(d)?'':d.toLocaleString(locale,{dateStyle:'medium',timeStyle:'short'})}
 function setFilter(filter,button){activeFilter=filter;document.querySelectorAll('.filter').forEach(b=>b.classList.toggle('active',b===button));render()}
 function mediaMarkup(urls){
  if(!Array.isArray(urls))return '';
@@ -75,7 +151,7 @@ async function photoFor(providerId){
 async function removeItem(type,id){
  const button=document.querySelector(`[data-remove="${type}:${CSS.escape(id)}"]`);if(button)button.disabled=true;
  const {error}=await client.from('saved_items').delete().eq('user_id',user.id).eq('item_type',type).eq('item_id',id);
- if(error){if(button)button.disabled=false;alert('Não foi possível retirar este conteúdo. '+error.message);return}
+ if(error){if(button)button.disabled=false;alert(tr('Não foi possível retirar este conteúdo. ')+error.message);return}
  items=items.filter(x=>!(x.item_type===type&&x.item_id===id));render();
 }
 function itemCard(item){
@@ -99,7 +175,7 @@ function render(){
  grid.innerHTML=visible.map(itemCard).join('');
  grid.hidden=!visible.length;
  status.hidden=visible.length>0;
- status.textContent=items.length?'Não há conteúdos nesta categoria.':'Ainda não guardaste nenhum conteúdo.';
+ status.textContent=tr(items.length?'Não há conteúdos nesta categoria.':'Ainda não guardaste nenhum conteúdo.');
 }
 async function fetchRows(type,ids){
  if(!ids.length)return [];
@@ -110,12 +186,12 @@ async function fetchRows(type,ids){
  return data||[];
 }
 async function init(){
- if(!client){$('status').textContent='Não foi possível ligar ao NexaServ.';return}
+ if(!client){$('status').textContent=tr('Não foi possível ligar ao NexaServ.');return}
  const {data,error}=await client.auth.getSession();
  if(error||!data.session){location.replace('conta.html');return}
  user=data.session.user;
  const {data:saved,error:savedError}=await client.from('saved_items').select('item_type,item_id,created_at').eq('user_id',user.id).order('created_at',{ascending:false});
- if(savedError){$('status').textContent='Não foi possível carregar os Guardados. '+savedError.message;return}
+ if(savedError){$('status').textContent=tr('Não foi possível carregar os Guardados. ')+savedError.message;return}
  const groups={post:[],provider:[],service:[]};
  (saved||[]).forEach(s=>{if(groups[s.item_type])groups[s.item_type].push(s.item_id)});
  for(const type of Object.keys(groups)){
@@ -132,5 +208,6 @@ async function init(){
  items.sort((a,b)=>(order.get(a.item_type+':'+a.item_id)??9999)-(order.get(b.item_type+':'+b.item_id)??9999));
  render();
 }
+translatePage();
 init();
 </script></body></html>
