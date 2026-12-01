@@ -32,7 +32,7 @@ h1{font-size:clamp(27px,5vw,40px);line-height:1.1;margin:0 0 10px}.hero p{color:
 .file-hint,.post-meta{font-size:12px;color:var(--muted);margin-top:5px}.selected-files{font-size:13px;color:var(--muted);margin-top:8px;overflow-wrap:anywhere}
 .post-author{font-weight:700;color:var(--navy)}.post-text{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;margin:15px 0}
 .post-media{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:12px 0}.post-media img,.post-media video{width:100%;max-height:420px;object-fit:cover;border-radius:11px;background:#111}
-.post-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;gap:8px;border-top:1px solid var(--line);padding-top:12px;margin-top:14px}.post-actions>.text-btn,.like-group{min-width:0;display:flex;align-items:center;justify-content:center;text-align:center}.post-actions .text-btn{border:1px solid transparent;border-radius:11px;background:#f6f9fc;color:var(--blue);font-weight:700;padding:10px 6px;line-height:1.2;white-space:normal;overflow-wrap:anywhere;gap:7px}.post-actions .text-btn:hover{background:#edf4fa;border-color:#e1ebf4}.like-group{flex-direction:column;gap:2px}.like-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid transparent;border-radius:11px;background:#f6f9fc;color:var(--muted);font-weight:700;padding:10px 6px;cursor:pointer;line-height:1.2}.like-btn:hover{background:#edf4fa}.like-btn.liked{color:#1765a8;background:#edf4fa}.like-count{font-size:12px;color:var(--muted);text-align:center;display:inline-flex;align-items:center;gap:4px}.action-icon{width:19px;height:19px;flex:0 0 19px;display:block;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.like-count .action-icon{width:13px;height:13px;flex-basis:13px;stroke-width:2}
+.post-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch;gap:8px;border-top:1px solid var(--line);padding-top:12px;margin-top:14px}.post-actions>.text-btn,.like-group{min-width:0;display:flex;align-items:center;justify-content:center;text-align:center}.post-actions .text-btn{border:1px solid transparent;border-radius:11px;background:#f6f9fc;color:var(--blue);font-weight:700;padding:10px 6px;line-height:1.2;white-space:normal;overflow-wrap:anywhere;gap:7px}.post-actions .text-btn:hover{background:#edf4fa;border-color:#e1ebf4}.post-actions .save-action.saved{background:#e8f5f3;color:#08756e;border-color:#cde9e5}.post-actions .save-action.saved{background:#e8f5f3;color:#08756e;border-color:#cde9e5}.like-group{flex-direction:column;gap:2px}.like-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid transparent;border-radius:11px;background:#f6f9fc;color:var(--muted);font-weight:700;padding:10px 6px;cursor:pointer;line-height:1.2}.like-btn:hover{background:#edf4fa}.like-btn.liked{color:#1765a8;background:#edf4fa}.like-count{font-size:12px;color:var(--muted);text-align:center;display:inline-flex;align-items:center;gap:4px}.action-icon{width:19px;height:19px;flex:0 0 19px;display:block;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.like-count .action-icon{width:13px;height:13px;flex-basis:13px;stroke-width:2}
 .comments{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}.comment{padding:9px 0;border-bottom:1px solid #f0f2f5}.comment strong{font-size:13px;color:var(--navy)}.comment p{margin:5px 0;white-space:pre-wrap}.comment small{font-size:11px;color:var(--muted)}
 .comment-form{display:flex;gap:8px;margin-top:10px}.comment-form input{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;padding:11px}.comment-form button{border:0;border-radius:10px;background:#eaf2f9;color:var(--blue);font-weight:700;padding:0 13px}
 .empty{text-align:center;color:var(--muted);padding:28px 18px}.empty strong{display:block;color:var(--navy);margin-bottom:7px}
@@ -59,7 +59,7 @@ h1{font-size:clamp(27px,5vw,40px);line-height:1.1;margin:0 0 10px}.hero p{color:
 <nav class="main-nav" aria-label="Navegação principal">
 <button class="icon-btn active" aria-label="Início" title="Início" onclick="goHome()"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7M5 9v11h14V9M9 20v-7h6v7"/></svg></button>
 <button class="icon-btn" aria-label="Chat" title="Chat" onclick="location.href='chat.html'"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8A8.5 8.5 0 0 1 8.7 3.9a8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z"/></svg></button>
-<button class="icon-btn" aria-label="Guardados" title="Guardados" onclick="showNotice('A área de Guardados será disponibilizada numa próxima etapa.')"><svg viewBox="0 0 24 24"><path d="M6 4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21l-6-4-6 4z"/></svg></button>
+<button class="icon-btn" aria-label="Guardados" title="Guardados" onclick="location.href='guardados.html'"><svg viewBox="0 0 24 24"><path d="M6 4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21l-6-4-6 4z"/></svg></button>
 <div class="notification-wrap">
 <button class="icon-btn" id="notificationsButton" aria-label="Notificações" title="Notificações" aria-expanded="false" onclick="toggleNotifications(this)">
 <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>
@@ -95,7 +95,31 @@ h1{font-size:clamp(27px,5vw,40px);line-height:1.1;margin:0 0 10px}.hero p{color:
 'use strict';
 const SUPABASE_URL='https://zfwrojqzoitebaytvvxa.supabase.co',SUPABASE_KEY='sb_publishable_7-CKacj6-07FxsnDRJSUPQ_-hvijNYm',BUCKET='provider-media';
 const supabaseClient=window.supabase?.createClient(SUPABASE_URL,SUPABASE_KEY);
-let currentUser=null,currentProvider=null,notificationChannel=null;const $=id=>document.getElementById(id);
+let currentUser=null,currentProvider=null,notificationChannel=null;const savedItems=new Set();const $=id=>document.getElementById(id);
+function savedKey(type,id){return type+':'+id}
+async function loadSavedKeys(){
+ const {data,error}=await supabaseClient.from('saved_items').select('item_type,item_id').eq('user_id',currentUser.id);
+ if(error)throw error;
+ savedItems.clear();(data||[]).forEach(row=>savedItems.add(savedKey(row.item_type,row.item_id)));
+}
+async function toggleSaved(type,id,button){
+ if(!currentUser){showNotice('Inicie sessão para guardar conteúdos.');return}
+ if(button?.disabled)return;
+ const key=savedKey(type,id),wasSaved=savedItems.has(key);
+ if(button)button.disabled=true;
+ try{
+  if(wasSaved){
+   const {error}=await supabaseClient.from('saved_items').delete().eq('user_id',currentUser.id).eq('item_type',type).eq('item_id',id);
+   if(error)throw error;savedItems.delete(key);
+  }else{
+   const {error}=await supabaseClient.from('saved_items').insert({user_id:currentUser.id,item_type:type,item_id:id});
+   if(error&&error.code!=='23505')throw error;savedItems.add(key);
+  }
+  if(button){button.classList.toggle('saved',!wasSaved);button.querySelector('span').textContent=wasSaved?'Guardar':'Guardado';button.setAttribute('aria-pressed',String(!wasSaved))}
+  showNotice(wasSaved?'Conteúdo retirado dos Guardados.':'Conteúdo guardado com sucesso.');
+ }catch(err){showNotice('Não foi possível guardar: '+(err.message||'tente novamente.'));console.error('NexaServ saved:',err)}
+ finally{if(button)button.disabled=false}
+}
 function showNotice(s){const e=$('notice');e.textContent=s;e.classList.add('show');clearTimeout(window.noticeTimer);window.noticeTimer=setTimeout(()=>e.classList.remove('show'),3800)}
 function escapeHtml(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function dateLabel(s){const d=new Date(s);return isNaN(d)?'':d.toLocaleString('pt-PT',{dateStyle:'medium',timeStyle:'short'})}
@@ -153,6 +177,7 @@ async function loadFeed(){
       <span class="like-count" id="like-count-${escapeHtml(p.id)}"><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.8c0 5.2-8.8 11-8.8 11s-8.8-5.8-8.8-11a4.8 4.8 0 0 1 8.8-2.6 4.8 4.8 0 0 1 8.8 2.6Z"/></svg>${count} ${count===1?'Gosto':'Gostos'}</span>
     </div>
     <button class="text-btn" onclick="toggleComments('${escapeHtml(p.id)}')"><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5 7.4 7.4 0 0 1-3.4-.8L4 20l1.2-4.4a7.5 7.5 0 1 1 14.8-4.1Z"/><path d="M8 11h.01M12 11h.01M16 11h.01"/></svg><span>Comentários</span></button>${wa}
+    <button class="text-btn save-action ${savedItems.has(savedKey('post',p.id))?'saved':''}" aria-pressed="${savedItems.has(savedKey('post',p.id))}" onclick="toggleSaved('post','${escapeHtml(p.id)}',this)"><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21l-6-4-6 4z"/></svg><span>${savedItems.has(savedKey('post',p.id))?'Guardado':'Guardar'}</span></button>
    </div>
    <div class="comments" id="comments-${escapeHtml(p.id)}" hidden><div class="comment-list">A carregar...</div>
     <form class="comment-form" onsubmit="addComment(event,'${escapeHtml(p.id)}')"><input maxlength="1500" required placeholder="Escreva um comentário..."><button>Enviar</button></form>
