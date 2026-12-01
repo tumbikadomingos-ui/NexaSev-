@@ -93,15 +93,15 @@ footer{background:#111827;color:#d7deea;padding:27px 20px}
   <section id="professionals">
     <div class="section-title"><div><h2>Profissionais</h2><p>Os perfis em destaque aparecem primeiro.</p></div></div>
     <div class="filters" aria-label="Filtrar por categoria">
-      <button class="filter active" type="button" onclick="setFilter('Todos',this)">Todos</button>
-      <button class="filter" type="button" onclick="setFilter('Construção',this)">Construção</button>
-      <button class="filter" type="button" onclick="setFilter('Canalização',this)">Canalização</button>
-      <button class="filter" type="button" onclick="setFilter('Electricidade',this)">Electricidade</button>
-      <button class="filter" type="button" onclick="setFilter('Pintura',this)">Pintura</button>
-      <button class="filter" type="button" onclick="setFilter('Carpintaria',this)">Carpintaria</button>
-      <button class="filter" type="button" onclick="setFilter('Limpeza',this)">Limpeza</button>
-      <button class="filter" type="button" onclick="setFilter('Tecnologia',this)">Tecnologia</button>
-      <button class="filter" type="button" onclick="setFilter('Outros',this)">Outros</button>
+      <button class="filter active" type="button" data-filter="Todos" onclick="setFilter('Todos',this)">Todos</button>
+      <button class="filter" type="button" data-filter="Construção" onclick="setFilter('Construção',this)">Construção</button>
+      <button class="filter" type="button" data-filter="Canalização" onclick="setFilter('Canalização',this)">Canalização</button>
+      <button class="filter" type="button" data-filter="Electricidade" onclick="setFilter('Electricidade',this)">Electricidade</button>
+      <button class="filter" type="button" data-filter="Pintura" onclick="setFilter('Pintura',this)">Pintura</button>
+      <button class="filter" type="button" data-filter="Carpintaria" onclick="setFilter('Carpintaria',this)">Carpintaria</button>
+      <button class="filter" type="button" data-filter="Limpeza" onclick="setFilter('Limpeza',this)">Limpeza</button>
+      <button class="filter" type="button" data-filter="Tecnologia" onclick="setFilter('Tecnologia',this)">Tecnologia</button>
+      <button class="filter" type="button" data-filter="Outros" onclick="setFilter('Outros',this)">Outros</button>
     </div>
     <div class="toolbar"><span id="resultCount" aria-live="polite">A preparar resultados...</span><button class="clear-filter" type="button" onclick="clearFilters()">Limpar filtros</button></div>
     <div id="loading" class="notice">A carregar profissionais...</div>
@@ -114,6 +114,99 @@ footer{background:#111827;color:#d7deea;padding:27px 20px}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 'use strict';
+
+const NEXASERV_SERVICES_TRANSLATIONS = {
+en:{
+"Voltar ao início":"Back to home","Entrar / Criar conta":"Sign in / Create account","Serviços perto de si":"Services near you",
+"Encontre o profissional certo para o que precisa.":"Find the right professional for what you need.",
+"Pesquise serviços, conheça profissionais e entre em contacto diretamente pelo WhatsApp.":"Search for services, discover professionals and contact them directly on WhatsApp.",
+"Ex.: canalizador, pladur, electricista...":"E.g. plumber, drywall installer, electrician...","Pesquisar profissionais":"Search professionals","Pesquisar":"Search",
+"O que precisa?":"What do you need?","Escolha uma categoria para começar.":"Choose a category to get started.",
+"Construção":"Construction","Pedreiro, pladur e mais":"Masonry, drywall and more","Canalização":"Plumbing","Instalações e reparações":"Installations and repairs",
+"Electricidade":"Electrical","Instalações e manutenção":"Installations and maintenance","Pintura":"Painting","Casas e espaços comerciais":"Homes and commercial spaces",
+"Carpintaria":"Carpentry","Móveis e acabamentos":"Furniture and finishing","Limpeza":"Cleaning","Casas e empresas":"Homes and businesses",
+"Tecnologia":"Technology","Computadores e redes":"Computers and networks","Outros serviços":"Other services","Outros":"Other","Outras especialidades":"Other specialties",
+"Profissionais":"Professionals","Os perfis em destaque aparecem primeiro.":"Featured profiles appear first.","Todos":"All","Filtrar por categoria":"Filter by category",
+"Limpar filtros":"Clear filters","A preparar resultados...":"Preparing results...","A carregar profissionais...":"Loading professionals...",
+"Não foi possível carregar os profissionais. Verifique a ligação e tente novamente.":"Could not load professionals. Check your connection and try again.",
+"Nenhum profissional encontrado.":"No professionals found.","Conectando pessoas a profissionais.":"Connecting people with professionals.",
+"Encontre. Contacte. Resolva.":"Find. Contact. Get it done.","Não foi possível ligar ao serviço.":"Could not connect to the service.",
+"Inicie sessão para guardar profissionais.":"Sign in to save professionals.","Guardar":"Save","Guardado":"Saved","Serviços":"Services",
+"Profissional":"Professional","Localização não indicada":"Location not provided","Serviço profissional.":"Professional service.",
+"⭐ Perfil em destaque":"⭐ Featured profile","✓ Profissional":"✓ Professional","Ver perfil":"View profile","WhatsApp":"WhatsApp",
+"Não foi possível carregar os resultados":"Could not load results","Ainda não existem profissionais publicados. Volte mais tarde!":"No professionals have been published yet. Please check back later!",
+"Nenhum profissional encontrado. Tente outra pesquisa ou categoria.":"No professionals found. Try another search or category.",
+" profissional(is) encontrado(s)":" professional(s) found","Não foi possível guardar este profissional: ":"Could not save this professional: "
+},
+es:{
+"Voltar ao início":"Volver al inicio","Entrar / Criar conta":"Iniciar sesión / Crear cuenta","Serviços perto de si":"Servicios cerca de ti",
+"Encontre o profissional certo para o que precisa.":"Encuentra al profesional adecuado para lo que necesitas.",
+"Pesquise serviços, conheça profissionais e entre em contacto diretamente pelo WhatsApp.":"Busca servicios, conoce profesionales y contacta directamente por WhatsApp.",
+"Ex.: canalizador, pladur, electricista...":"Ej.: fontanero, pladur, electricista...","Pesquisar profissionais":"Buscar profesionales","Pesquisar":"Buscar",
+"O que precisa?":"¿Qué necesitas?","Escolha uma categoria para começar.":"Elige una categoría para empezar.",
+"Construção":"Construcción","Pedreiro, pladur e mais":"Albañilería, pladur y más","Canalização":"Fontanería","Instalações e reparações":"Instalaciones y reparaciones",
+"Electricidade":"Electricidad","Instalações e manutenção":"Instalaciones y mantenimiento","Pintura":"Pintura","Casas e espaços comerciais":"Hogares y espacios comerciales",
+"Carpintaria":"Carpintería","Móveis e acabamentos":"Muebles y acabados","Limpeza":"Limpieza","Casas e empresas":"Hogares y empresas",
+"Tecnologia":"Tecnología","Computadores e redes":"Ordenadores y redes","Outros serviços":"Otros servicios","Outros":"Otros","Outras especialidades":"Otras especialidades",
+"Profissionais":"Profesionales","Os perfis em destaque aparecem primeiro.":"Los perfiles destacados aparecen primero.","Todos":"Todos","Filtrar por categoria":"Filtrar por categoría",
+"Limpar filtros":"Limpiar filtros","A preparar resultados...":"Preparando resultados...","A carregar profissionais...":"Cargando profesionales...",
+"Não foi possível carregar os profissionais. Verifique a ligação e tente novamente.":"No se pudieron cargar los profesionales. Comprueba la conexión e inténtalo de nuevo.",
+"Nenhum profissional encontrado.":"No se encontraron profesionales.","Conectando pessoas a profissionais.":"Conectando personas con profesionales.",
+"Encontre. Contacte. Resolva.":"Encuentra. Contacta. Resuelve.","Não foi possível ligar ao serviço.":"No se pudo conectar con el servicio.",
+"Inicie sessão para guardar profissionais.":"Inicia sesión para guardar profesionales.","Guardar":"Guardar","Guardado":"Guardado","Serviços":"Servicios",
+"Profissional":"Profesional","Localização não indicada":"Ubicación no indicada","Serviço profissional.":"Servicio profesional.",
+"⭐ Perfil em destaque":"⭐ Perfil destacado","✓ Profissional":"✓ Profesional","Ver perfil":"Ver perfil","WhatsApp":"WhatsApp",
+"Não foi possível carregar os resultados":"No se pudieron cargar los resultados","Ainda não existem profissionais publicados. Volte mais tarde!":"Todavía no hay profesionales publicados. ¡Vuelve más tarde!",
+"Nenhum profissional encontrado. Tente outra pesquisa ou categoria.":"No se encontraron profesionales. Prueba otra búsqueda o categoría.",
+" profissional(is) encontrado(s)":" profesional(es) encontrado(s)","Não foi possível guardar este profissional: ":"No se pudo guardar este profesional: "
+},
+fr:{
+"Voltar ao início":"Retour à l’accueil","Entrar / Criar conta":"Se connecter / Créer un compte","Serviços perto de si":"Services près de chez vous",
+"Encontre o profissional certo para o que precisa.":"Trouvez le professionnel qu’il vous faut.",
+"Pesquise serviços, conheça profissionais e entre em contacto diretamente pelo WhatsApp.":"Recherchez des services, découvrez des professionnels et contactez-les directement sur WhatsApp.",
+"Ex.: canalizador, pladur, electricista...":"Ex. : plombier, plaquiste, électricien...","Pesquisar profissionais":"Rechercher des professionnels","Pesquisar":"Rechercher",
+"O que precisa?":"De quoi avez-vous besoin ?","Escolha uma categoria para começar.":"Choisissez une catégorie pour commencer.",
+"Construção":"Construction","Pedreiro, pladur e mais":"Maçonnerie, plaques de plâtre et plus","Canalização":"Plomberie","Instalações e reparações":"Installations et réparations",
+"Electricidade":"Électricité","Instalações e manutenção":"Installations et maintenance","Pintura":"Peinture","Casas e espaços comerciais":"Maisons et locaux commerciaux",
+"Carpintaria":"Menuiserie","Móveis e acabamentos":"Meubles et finitions","Limpeza":"Nettoyage","Casas e empresas":"Maisons et entreprises",
+"Tecnologia":"Technologie","Computadores e redes":"Ordinateurs et réseaux","Outros serviços":"Autres services","Outros":"Autres","Outras especialidades":"Autres spécialités",
+"Profissionais":"Professionnels","Os perfis em destaque aparecem primeiro.":"Les profils mis en avant apparaissent en premier.","Todos":"Tous","Filtrar por categoria":"Filtrer par catégorie",
+"Limpar filtros":"Effacer les filtres","A preparar resultados...":"Préparation des résultats...","A carregar profissionais...":"Chargement des professionnels...",
+"Não foi possível carregar os profissionais. Verifique a ligação e tente novamente.":"Impossible de charger les professionnels. Vérifiez votre connexion et réessayez.",
+"Nenhum profissional encontrado.":"Aucun professionnel trouvé.","Conectando pessoas a profissionais.":"Mettre les personnes en relation avec des professionnels.",
+"Encontre. Contacte. Resolva.":"Trouvez. Contactez. Résolvez.","Não foi possível ligar ao serviço.":"Impossible de se connecter au service.",
+"Inicie sessão para guardar profissionais.":"Connectez-vous pour enregistrer des professionnels.","Guardar":"Enregistrer","Guardado":"Enregistré","Serviços":"Services",
+"Profissional":"Professionnel","Localização não indicada":"Lieu non indiqué","Serviço profissional.":"Service professionnel.",
+"⭐ Perfil em destaque":"⭐ Profil mis en avant","✓ Profissional":"✓ Professionnel","Ver perfil":"Voir le profil","WhatsApp":"WhatsApp",
+"Não foi possível carregar os resultados":"Impossible de charger les résultats","Ainda não existem profissionais publicados. Volte mais tarde!":"Aucun professionnel n’est encore publié. Revenez plus tard !",
+"Nenhum profissional encontrado. Tente outra pesquisa ou categoria.":"Aucun professionnel trouvé. Essayez une autre recherche ou catégorie.",
+" profissional(is) encontrado(s)":" professionnel(s) trouvé(s)","Não foi possível guardar este profissional: ":"Impossible d’enregistrer ce professionnel : "
+}
+};
+const serviceTextOriginals=new WeakMap(),serviceAttrOriginals=new WeakMap();
+function serviceLanguage(){const v=localStorage.getItem('nexaserv_language')||'pt';return ['pt','en','es','fr'].includes(v)?v:'pt'}
+function serviceTranslate(value){const lang=serviceLanguage();return lang==='pt'?value:(NEXASERV_SERVICES_TRANSLATIONS[lang]?.[value]||value)}
+function translateServicesPage(root=document.body){
+ if(!root)return;
+ const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let node;
+ while((node=walker.nextNode())){
+  if(!serviceTextOriginals.has(node))serviceTextOriginals.set(node,node.nodeValue);
+  const translated=serviceTranslate(serviceTextOriginals.get(node));
+  if(node.nodeValue!==translated)node.nodeValue=translated;
+ }
+ const elements=[...(root.querySelectorAll?root.querySelectorAll('*'):[])];
+ if(root.nodeType===Node.ELEMENT_NODE)elements.unshift(root);
+ for(const el of elements)for(const attr of ['placeholder','aria-label','title']){
+  if(!el.hasAttribute(attr))continue;
+  let saved=serviceAttrOriginals.get(el);if(!saved){saved={};serviceAttrOriginals.set(el,saved)}
+  if(!(attr in saved))saved[attr]=el.getAttribute(attr);
+  const translated=serviceTranslate(saved[attr]);if(el.getAttribute(attr)!==translated)el.setAttribute(attr,translated);
+ }
+ document.documentElement.lang=serviceLanguage();
+ document.title=serviceTranslate('NexaServ — Encontre profissionais');
+}
+window.addEventListener('storage',e=>{if(e.key==='nexaserv_language')translateServicesPage()});
+
 const SUPABASE_URL = 'https://zfwrojqzoitebaytvvxa.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_7-CKacj6-07FxsnDRJSUPQ_-hvijNYm';
 const MEDIA_BUCKET = 'provider-media';
@@ -123,7 +216,7 @@ let providersLoaded = false;
 let totalProviders = 0;
 let currentUser = null;
 const savedProviderIds = new Set();
-function showSaveMessage(message){window.alert(message)}
+function showSaveMessage(message){window.alert(serviceTranslate(message))}
 async function ensureSignedIn(){
   if(!supabaseClient){showSaveMessage('Não foi possível ligar ao serviço.');return false}
   const {data,error}=await supabaseClient.auth.getSession();
@@ -152,7 +245,7 @@ async function toggleProviderSaved(providerId,button){
       const {error}=await supabaseClient.from('saved_items').insert({user_id:currentUser.id,item_type:'provider',item_id:providerId});
       if(error&&error.code!=='23505')throw error;savedProviderIds.add(providerId);
     }
-    button.classList.toggle('saved',!wasSaved);button.textContent=wasSaved?'Guardar':'Guardado';
+    button.classList.toggle('saved',!wasSaved);button.textContent=serviceTranslate(wasSaved?'Guardar':'Guardado');
   }catch(error){showSaveMessage('Não foi possível guardar este profissional: '+(error.message||'tente novamente.'))}
   finally{button.disabled=false}
 }
@@ -161,7 +254,7 @@ function goToAccount(){window.location.href='conta.html'}
 function normalizeText(value){return String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim()}
 function choose(category){
   currentFilter=category;
-  document.querySelectorAll('.filter').forEach(button=>button.classList.toggle('active',normalizeText(button.textContent)===normalizeText(category)));
+  document.querySelectorAll('.filter').forEach(button=>button.classList.toggle('active',normalizeText(button.dataset.filter||button.textContent)===normalizeText(category)));
   const search=document.getElementById('searchInput');if(search)search.value='';
   filterCards();document.getElementById('professionals').scrollIntoView({behavior:'smooth'});
 }
@@ -171,7 +264,7 @@ function setFilter(category,button){
 }
 function clearFilters(){
   currentFilter='Todos';document.getElementById('searchInput').value='';
-  document.querySelectorAll('.filter').forEach(button=>button.classList.toggle('active',normalizeText(button.textContent)==='todos'));
+  document.querySelectorAll('.filter').forEach(button=>button.classList.toggle('active',normalizeText(button.dataset.filter||button.textContent)==='todos'));
   filterCards();
 }
 function applyUrlFilters(){
@@ -181,9 +274,9 @@ function applyUrlFilters(){
   const search=document.getElementById('searchInput');
   if(search)search.value=query;
   if(category){
-    const match=[...document.querySelectorAll('.filter')].find(button=>normalizeText(button.textContent)===normalizeText(category));
+    const match=[...document.querySelectorAll('.filter')].find(button=>normalizeText(button.dataset.filter||button.textContent)===normalizeText(category));
     if(match){currentFilter=match.textContent.trim();document.querySelectorAll('.filter').forEach(button=>button.classList.toggle('active',button===match));}
-    else{currentFilter='Todos';document.querySelectorAll('.filter').forEach(button=>button.classList.toggle('active',normalizeText(button.textContent)==='todos'));}
+    else{currentFilter='Todos';document.querySelectorAll('.filter').forEach(button=>button.classList.toggle('active',normalizeText(button.dataset.filter||button.textContent)==='todos'));}
   }
 }
 function filterCards(){
@@ -196,9 +289,9 @@ function filterCards(){
   });
   const empty=document.getElementById('empty'),grid=document.getElementById('cards'),count=document.getElementById('resultCount');
   if(!providersLoaded){empty.hidden=true;return}
-  count.textContent=visible+' profissional(is) encontrado(s)';
-  if(totalProviders===0){empty.textContent='Ainda não existem profissionais publicados. Volte mais tarde!';empty.hidden=false;}
-  else{empty.textContent='Nenhum profissional encontrado. Tente outra pesquisa ou categoria.';empty.hidden=visible>0;}
+  count.textContent=visible+serviceTranslate(' profissional(is) encontrado(s)');
+  if(totalProviders===0){empty.textContent=serviceTranslate('Ainda não existem profissionais publicados. Volte mais tarde!');empty.hidden=false;}
+  else{empty.textContent=serviceTranslate('Nenhum profissional encontrado. Tente outra pesquisa ou categoria.');empty.hidden=visible>0;}
   grid.hidden=visible===0;
 }
 function showLoading(){document.getElementById('loading').hidden=false;document.getElementById('error').hidden=true;document.getElementById('empty').hidden=true;document.getElementById('cards').hidden=true}
@@ -231,20 +324,20 @@ function createProviderCard(provider,photoUrl){
     image.onerror=()=>{cover.textContent='👤'};cover.appendChild(image);
   }else{cover.textContent='👤'}
   const body=document.createElement('div');body.className='card-body';
-  const tag=document.createElement('span');tag.className='tag';tag.textContent=provider.category||'Serviços';
+  const tag=document.createElement('span');tag.className='tag';tag.textContent=serviceTranslate(provider.category||'Serviços');
   const title=document.createElement('h3');title.textContent=provider.title||'Profissional';
-  const location=document.createElement('div');location.className='meta';location.textContent='📍 '+(provider.location||'Localização não indicada');
-  const description=document.createElement('div');description.className='meta';description.textContent=provider.description||'Serviço profissional.';
+  const location=document.createElement('div');location.className='meta';location.textContent='📍 '+(provider.location||serviceTranslate('Localização não indicada'));
+  const description=document.createElement('div');description.className='meta';description.textContent=provider.description||serviceTranslate('Serviço profissional.');
   const badge=document.createElement('span');badge.className='provider-badge'+(provider.is_featured?' featured-badge':'');
-  badge.textContent=provider.is_featured?'⭐ Perfil em destaque':'✓ Profissional';
+  badge.textContent=serviceTranslate(provider.is_featured?'⭐ Perfil em destaque':'✓ Profissional');
   const actions=document.createElement('div');actions.className='card-actions';
-  const profileButton=document.createElement('button');profileButton.type='button';profileButton.className='profile';profileButton.textContent='Ver perfil';
+  const profileButton=document.createElement('button');profileButton.type='button';profileButton.className='profile';profileButton.textContent=serviceTranslate('Ver perfil');
   profileButton.addEventListener('click',()=>{window.location.href='perfil.html?id='+encodeURIComponent(provider.id)});
   actions.appendChild(profileButton);
-  const saveButton=document.createElement('button');saveButton.type='button';saveButton.className='save-profile'+(savedProviderIds.has(provider.id)?' saved':'');saveButton.textContent=savedProviderIds.has(provider.id)?'Guardado':'Guardar';
+  const saveButton=document.createElement('button');saveButton.type='button';saveButton.className='save-profile'+(savedProviderIds.has(provider.id)?' saved':'');saveButton.textContent=serviceTranslate(savedProviderIds.has(provider.id)?'Guardado':'Guardar');
   saveButton.addEventListener('click',()=>toggleProviderSaved(provider.id,saveButton));actions.appendChild(saveButton);
   const phone=String(provider.whatsapp||'').replace(/\D/g,'').replace(/^244/,'');
-  if(phone){const whatsapp=document.createElement('a');whatsapp.className='contact';whatsapp.href='https://wa.me/244'+phone;whatsapp.target='_blank';whatsapp.rel='noopener noreferrer';whatsapp.textContent='WhatsApp';actions.appendChild(whatsapp)}
+  if(phone){const whatsapp=document.createElement('a');whatsapp.className='contact';whatsapp.href='https://wa.me/244'+phone;whatsapp.target='_blank';whatsapp.rel='noopener noreferrer';whatsapp.textContent=serviceTranslate('WhatsApp');actions.appendChild(whatsapp)}
   body.append(tag,title,location,description,badge,actions);article.append(cover,body);return article;
 }
 async function renderProviders(){
@@ -258,9 +351,12 @@ async function renderProviders(){
     totalProviders=providers.length;providersLoaded=true;loading.hidden=true;errorBox.hidden=true;empty.hidden=true;filterCards();
   }catch(error){
     console.error('Erro ao carregar profissionais:',error);providersLoaded=false;loading.hidden=true;grid.hidden=true;empty.hidden=true;errorBox.hidden=false;
-    document.getElementById('resultCount').textContent='Não foi possível carregar os resultados';
+    document.getElementById('resultCount').textContent=serviceTranslate('Não foi possível carregar os resultados');
   }
 }
+translateServicesPage();
+const servicesTranslationObserver=new MutationObserver(records=>{for(const record of records){if(record.type==='childList')record.addedNodes.forEach(node=>{if(node.nodeType===Node.ELEMENT_NODE)translateServicesPage(node);else if(node.nodeType===Node.TEXT_NODE&&!serviceTextOriginals.has(node)){serviceTextOriginals.set(node,node.nodeValue);const tr=serviceTranslate(node.nodeValue);if(node.nodeValue!==tr)node.nodeValue=tr;}});}});
+servicesTranslationObserver.observe(document.body,{childList:true,subtree:true});
 applyUrlFilters();
 renderProviders();
 </script>
