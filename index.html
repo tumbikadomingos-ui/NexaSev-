@@ -6,7 +6,7 @@
 <title>NexaServ - Mural</title>
 <style>
 :root{--navy:#142b49;--blue:#1765a8;--teal:#0b938d;--bg:#f4f7fb;--muted:#66758a;--line:#e5eaf0}
-*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:#17263b}body.waiting{visibility:hidden}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:#17263b}body.waiting{visibility:visible}
 a{color:inherit;text-decoration:none}button,input,textarea{font:inherit}button{cursor:pointer}
 .site-header{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 3px 14px #142b4908}
 .header-inner{max-width:1180px;margin:auto;padding:10px 20px;display:flex;align-items:center;gap:20px;min-height:70px}
@@ -351,16 +351,37 @@ async function publishPost(e){
 $('postForm').addEventListener('submit',publishPost);
 $('postFiles').addEventListener('change',()=>{$('selectedFiles').textContent=[...$('postFiles').files].map(f=>f.name).join(' · ')||'Pode adicionar fotos e vídeos à publicação.'});
 async function init(){
- if(!supabaseClient){location.replace('conta.html');return}
- const {data,error}=await supabaseClient.auth.getSession();if(error||!data.session){location.replace('conta.html');return}
- currentUser=data.session.user;
  try{
+  if(!supabaseClient){
+   $('feed').innerHTML='<div class="empty"><strong>Não foi possível ligar ao serviço.</strong>Verifique a ligação à internet e atualize a página.</div>';
+   return;
+  }
+  const {data,error}=await supabaseClient.auth.getSession();
+  if(error)throw error;
+  if(!data.session){location.replace('conta.html');return}
+  currentUser=data.session.user;
+
+  try{await loadSavedKeys()}
+  catch(savedError){console.warn('Não foi possível carregar os Guardados:',savedError)}
+
   currentProvider=await getProvider();
-  if(currentProvider){const n=currentProvider.title||'Profissional';$('myName').textContent=n;$('myAvatar').textContent=n.charAt(0).toUpperCase()}
-  else{$('myName').textContent='Conta sem perfil profissional';$('postText').placeholder='Crie primeiro o seu perfil profissional para poder publicar.';$('publishBtn').disabled=true}
-  await loadFeed();if(currentProvider){await loadNotifications();subscribeNotifications()}
- }catch(err){$('feed').innerHTML='<div class="empty"><strong>Não foi possível iniciar o mural.</strong>'+escapeHtml(err.message)+'</div>';console.error('NexaServ init:',err)}
- document.body.classList.remove('waiting');
+  if(currentProvider){
+   const n=currentProvider.title||'Profissional';
+   $('myName').textContent=n;
+   $('myAvatar').textContent=n.charAt(0).toUpperCase();
+  }else{
+   $('myName').textContent='Conta sem perfil profissional';
+   $('postText').placeholder='Crie primeiro o seu perfil profissional para poder publicar.';
+   $('publishBtn').disabled=true;
+  }
+  await loadFeed();
+  if(currentProvider){await loadNotifications();subscribeNotifications()}
+ }catch(err){
+  $('feed').innerHTML='<div class="empty"><strong>Não foi possível iniciar o mural.</strong>'+escapeHtml(err.message||'Verifique a ligação e tente novamente.')+'</div>';
+  console.error('NexaServ init:',err);
+ }finally{
+  document.body.classList.remove('waiting');
+ }
 }
 $('year').textContent=new Date().getFullYear();
 if(localStorage.getItem('nexaserv_theme')==='dark')document.body.classList.add('dark-mode');
