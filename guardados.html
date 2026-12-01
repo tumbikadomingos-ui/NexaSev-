@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Os seus conteúdos guardados no NexaServ.">
+<meta name="theme-color" content="#142b49"><title>NexaServ — Guardados</title>
+<style>
+:root{--navy:#142b49;--blue:#1765a8;--teal:#0b938d;--bg:#f4f7fb;--muted:#66758a;--line:#e5eaf0}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:#17263b}
+a{color:inherit;text-decoration:none}button{font:inherit;cursor:pointer}
+header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line)}
+.nav{max-width:1000px;margin:auto;padding:13px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-size:23px;font-weight:800;color:var(--navy)}.brand span{color:var(--teal)}
+.nav-links{display:flex;gap:8px}.nav-links a{padding:9px 12px;border-radius:10px;background:#f0f4f8;color:var(--navy);font-weight:700;font-size:14px}
+main{max-width:1000px;margin:auto;padding:28px 18px 50px}
+h1{font-size:29px;color:var(--navy);margin:0 0 6px}.intro{color:var(--muted);margin-bottom:22px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.filter{border:1px solid var(--line);background:#fff;color:#344054;padding:9px 14px;border-radius:22px}
+.filter.active{background:var(--navy);border-color:var(--navy);color:#fff}
+.status{padding:22px;background:#fff;border:1px solid var(--line);border-radius:14px;color:var(--muted);text-align:center}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.item{background:#fff;border:1px solid var(--line);border-radius:15px;padding:16px;min-width:0}
+.kind{display:inline-block;padding:5px 9px;border-radius:20px;background:#e8f5f3;color:#08645f;font-size:12px;font-weight:800;margin-bottom:9px}
+.item h2{font-size:18px;color:var(--navy);margin:0 0 7px;overflow-wrap:anywhere}
+.meta{color:var(--muted);font-size:13px;margin-top:5px;overflow-wrap:anywhere}
+.content{white-space:pre-wrap;overflow-wrap:anywhere;margin:9px 0;line-height:1.5}
+.media{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:10px 0}
+.media img,.media video{width:100%;max-height:260px;object-fit:cover;border-radius:9px;background:#111}
+.actions{display:flex;gap:8px;margin-top:13px}
+.actions a,.actions button{flex:1;text-align:center;border:0;border-radius:9px;padding:10px 8px;font-weight:700;font-size:13px}
+.open{background:var(--navy);color:#fff}.remove{background:#fcebea;color:#a12a25}
+footer{text-align:center;color:var(--muted);padding:0 15px 25px;font-size:13px}
+@media(max-width:600px){main{padding:23px 13px 35px}.grid{grid-template-columns:1fr}.nav{padding:11px 13px}.brand{font-size:21px}.nav-links a{padding:8px 9px;font-size:12px}}
+</style>
+</head>
+<body>
+<header><div class="nav"><a class="brand" href="index.html">Nexa<span>Serv</span></a><nav class="nav-links"><a href="index.html">Mural</a><a href="servicos.html">Profissionais</a></nav></div></header>
+<main>
+<h1>Guardados</h1><p class="intro">Publicações, perfis e serviços que guardaste. Só tu podes ver esta lista.</p>
+<div class="filters" aria-label="Filtrar guardados">
+<button class="filter active" data-filter="all" onclick="setFilter('all',this)">Tudo</button>
+<button class="filter" data-filter="post" onclick="setFilter('post',this)">Publicações</button>
+<button class="filter" data-filter="provider" onclick="setFilter('provider',this)">Profissionais</button>
+<button class="filter" data-filter="service" onclick="setFilter('service',this)">Serviços</button>
+</div>
+<div id="status" class="status">A carregar os teus Guardados...</div>
+<div id="grid" class="grid" hidden></div>
+</main><footer>NexaServ — Os teus conteúdos, num só lugar.</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+'use strict';
+const SUPABASE_URL='https://zfwrojqzoitebaytvvxa.supabase.co';
+const SUPABASE_KEY='sb_publishable_7-CKacj6-07FxsnDRJSUPQ_-hvijNYm';
+const BUCKET='provider-media';
+const client=window.supabase?.createClient?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
+let user=null,items=[],activeFilter='all';
+const $=id=>document.getElementById(id);
+function esc(value=''){return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function dateText(value){const d=new Date(value);return isNaN(d)?'':d.toLocaleString('pt-PT',{dateStyle:'medium',timeStyle:'short'})}
+function setFilter(filter,button){activeFilter=filter;document.querySelectorAll('.filter').forEach(b=>b.classList.toggle('active',b===button));render()}
+function mediaMarkup(urls){
+ if(!Array.isArray(urls))return '';
+ return '<div class="media">'+urls.map(url=>{const ext=String(url).split('?')[0].split('.').pop().toLowerCase(),u=esc(url);return ['mp4','webm','mov','m4v','ogv'].includes(ext)?`<video controls playsinline preload="metadata" src="${u}"></video>`:`<img loading="lazy" src="${u}" alt="Conteúdo guardado">`}).join('')+'</div>';
+}
+async function photoFor(providerId){
+ if(!providerId)return '';
+ try{
+  const {data,error}=await client.storage.from(BUCKET).list(String(providerId),{limit:100,sortBy:{column:'name',order:'asc'}});
+  if(error||!data?.length)return '';
+  const file=data.find(f=>f.name&&/\.(jpg|jpeg|png|webp|gif)$/i.test(f.name));
+  if(!file)return '';
+  return client.storage.from(BUCKET).getPublicUrl(String(providerId)+'/'+file.name).data?.publicUrl||'';
+ }catch(e){return ''}
+}
+async function removeItem(type,id){
+ const button=document.querySelector(`[data-remove="${type}:${CSS.escape(id)}"]`);if(button)button.disabled=true;
+ const {error}=await client.from('saved_items').delete().eq('user_id',user.id).eq('item_type',type).eq('item_id',id);
+ if(error){if(button)button.disabled=false;alert('Não foi possível retirar este conteúdo. '+error.message);return}
+ items=items.filter(x=>!(x.item_type===type&&x.item_id===id));render();
+}
+function itemCard(item){
+ const row=item.row||{},type=item.item_type,id=item.item_id;
+ let label=type==='post'?'Publicação':type==='provider'?'Profissional':'Serviço';
+ let title='',description='',meta='',media='',href='';
+ if(type==='post'){
+  const p=row.providers||{};title=p.title||'Publicação NexaServ';description=row.content||'';meta=(p.category||'Profissional')+' · '+dateText(row.created_at);media=mediaMarkup(row.media_urls);href='index.html#post-'+encodeURIComponent(id);
+ }else{
+  title=row.title||row.name|| (type==='provider'?'Profissional':'Serviço');
+  description=row.description||'';
+  meta=[row.category,row.location].filter(Boolean).join(' · ');
+  href=type==='provider'?'perfil.html?id='+encodeURIComponent(id):'servicos.html';
+  if(type==='provider'&&item.photo)media=mediaMarkup([item.photo]);
+  if(type==='service'&&Array.isArray(row.media_urls))media=mediaMarkup(row.media_urls);
+ }
+ return `<article class="item" data-type="${esc(type)}"><span class="kind">${label}</span><h2>${esc(title)}</h2>${meta?`<div class="meta">${esc(meta)}</div>`:''}${description?`<p class="content">${esc(description)}</p>`:''}${media}<div class="actions"><a class="open" href="${esc(href)}">${type==='post'?'Ver no mural':type==='provider'?'Ver perfil':'Ver serviços'}</a><button class="remove" data-remove="${esc(type+':'+id)}" onclick="removeItem('${esc(type)}','${esc(id)}')">Retirar</button></div></article>`;
+}
+function render(){
+ const visible=items.filter(item=>activeFilter==='all'||item.item_type===activeFilter),grid=$('grid'),status=$('status');
+ grid.innerHTML=visible.map(itemCard).join('');
+ grid.hidden=!visible.length;
+ status.hidden=visible.length>0;
+ status.textContent=items.length?'Não há conteúdos nesta categoria.':'Ainda não guardaste nenhum conteúdo.';
+}
+async function fetchRows(type,ids){
+ if(!ids.length)return [];
+ const table=type==='post'?'posts':type==='provider'?'providers':'services';
+ let query=client.from(table).select(type==='post'?'id,provider_id,content,media_urls,created_at,providers(title,category,whatsapp)':'*').in('id',ids);
+ const {data,error}=await query;
+ if(error){console.warn('Falha ao carregar '+type,error);return []}
+ return data||[];
+}
+async function init(){
+ if(!client){$('status').textContent='Não foi possível ligar ao NexaServ.';return}
+ const {data,error}=await client.auth.getSession();
+ if(error||!data.session){location.replace('conta.html');return}
+ user=data.session.user;
+ const {data:saved,error:savedError}=await client.from('saved_items').select('item_type,item_id,created_at').eq('user_id',user.id).order('created_at',{ascending:false});
+ if(savedError){$('status').textContent='Não foi possível carregar os Guardados. '+savedError.message;return}
+ const groups={post:[],provider:[],service:[]};
+ (saved||[]).forEach(s=>{if(groups[s.item_type])groups[s.item_type].push(s.item_id)});
+ for(const type of Object.keys(groups)){
+  const rows=await fetchRows(type,groups[type]);
+  for(const row of rows){
+   const savedRow=(saved||[]).find(s=>s.item_type===type&&s.item_id===row.id);
+   const item={item_type:type,item_id:row.id,created_at:savedRow?.created_at,row};
+   if(type==='provider')item.photo=await photoFor(row.provider_id);
+   items.push(item);
+  }
+ }
+ // Preserve the save order even though each content type was fetched separately.
+ const order=new Map((saved||[]).map((s,i)=>[s.item_type+':'+s.item_id,i]));
+ items.sort((a,b)=>(order.get(a.item_type+':'+a.item_id)??9999)-(order.get(b.item_type+':'+b.item_id)??9999));
+ render();
+}
+init();
+</script></body></html>
