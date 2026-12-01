@@ -46,7 +46,7 @@ main{max-width:1120px;margin:auto;padding:35px 20px 55px}section{margin-bottom:3
 .featured-badge{background:#fff1c2;color:#805500}
 .card-actions{display:flex;gap:8px;margin-top:15px}
 .card-actions a,.card-actions button{display:inline-flex;align-items:center;justify-content:center;flex:1;min-width:0;padding:10px 8px;border:0;border-radius:9px;font-size:13px;font-weight:800;text-align:center}
-.profile{background:var(--primary);color:#fff}.contact{background:var(--green);color:#fff}
+.profile{background:var(--primary);color:#fff}.contact{background:var(--green);color:#fff}.save-profile{background:#e8f5f3;color:#08756e}.save-profile.saved{background:#d5eeeb;color:#075e59}
 .notice{padding:22px;text-align:center;background:#fff;border:1px solid var(--line);border-radius:14px;color:var(--muted)}
 .error{color:#9b1c1c;background:#fff1f0;border-color:#ffc9c4}
 .toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;color:var(--muted);font-size:14px}
@@ -121,6 +121,41 @@ const supabaseClient = window.supabase?.createClient ? window.supabase.createCli
 let currentFilter = 'Todos';
 let providersLoaded = false;
 let totalProviders = 0;
+let currentUser = null;
+const savedProviderIds = new Set();
+function showSaveMessage(message){window.alert(message)}
+async function ensureSignedIn(){
+  if(!supabaseClient){showSaveMessage('Não foi possível ligar ao serviço.');return false}
+  const {data,error}=await supabaseClient.auth.getSession();
+  if(error||!data.session){showSaveMessage('Inicie sessão para guardar profissionais.');window.location.href='conta.html';return false}
+  currentUser=data.session.user;return true;
+}
+async function loadSavedProviders(){
+  const {data:sessionData,error:sessionError}=await supabaseClient.auth.getSession();
+  if(sessionError)throw sessionError;
+  currentUser=sessionData.session?.user||null;
+  savedProviderIds.clear();
+  if(!currentUser)return;
+  const {data,error}=await supabaseClient.from('saved_items').select('item_id').eq('user_id',currentUser.id).eq('item_type','provider');
+  if(error)throw error;
+  (data||[]).forEach(row=>savedProviderIds.add(row.item_id));
+}
+async function toggleProviderSaved(providerId,button){
+  if(button.disabled)return;button.disabled=true;
+  try{
+    if(!await ensureSignedIn())return;
+    const wasSaved=savedProviderIds.has(providerId);
+    if(wasSaved){
+      const {error}=await supabaseClient.from('saved_items').delete().eq('user_id',currentUser.id).eq('item_type','provider').eq('item_id',providerId);
+      if(error)throw error;savedProviderIds.delete(providerId);
+    }else{
+      const {error}=await supabaseClient.from('saved_items').insert({user_id:currentUser.id,item_type:'provider',item_id:providerId});
+      if(error&&error.code!=='23505')throw error;savedProviderIds.add(providerId);
+    }
+    button.classList.toggle('saved',!wasSaved);button.textContent=wasSaved?'Guardar':'Guardado';
+  }catch(error){showSaveMessage('Não foi possível guardar este profissional: '+(error.message||'tente novamente.'))}
+  finally{button.disabled=false}
+}
 
 function goToAccount(){window.location.href='conta.html'}
 function normalizeText(value){return String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim()}
@@ -206,6 +241,8 @@ function createProviderCard(provider,photoUrl){
   const profileButton=document.createElement('button');profileButton.type='button';profileButton.className='profile';profileButton.textContent='Ver perfil';
   profileButton.addEventListener('click',()=>{window.location.href='perfil.html?id='+encodeURIComponent(provider.id)});
   actions.appendChild(profileButton);
+  const saveButton=document.createElement('button');saveButton.type='button';saveButton.className='save-profile'+(savedProviderIds.has(provider.id)?' saved':'');saveButton.textContent=savedProviderIds.has(provider.id)?'Guardado':'Guardar';
+  saveButton.addEventListener('click',()=>toggleProviderSaved(provider.id,saveButton));actions.appendChild(saveButton);
   const phone=String(provider.whatsapp||'').replace(/\D/g,'').replace(/^244/,'');
   if(phone){const whatsapp=document.createElement('a');whatsapp.className='contact';whatsapp.href='https://wa.me/244'+phone;whatsapp.target='_blank';whatsapp.rel='noopener noreferrer';whatsapp.textContent='WhatsApp';actions.appendChild(whatsapp)}
   body.append(tag,title,location,description,badge,actions);article.append(cover,body);return article;
@@ -214,6 +251,7 @@ async function renderProviders(){
   const grid=document.getElementById('cards'),loading=document.getElementById('loading'),errorBox=document.getElementById('error'),empty=document.getElementById('empty');
   providersLoaded=false;totalProviders=0;grid.replaceChildren();showLoading();
   try{
+    await loadSavedProviders();
     const providers=await getProviders();
     const cards=await Promise.all(providers.map(async provider=>createProviderCard(provider,await getProviderPhoto(provider.provider_id))));
     cards.forEach(card=>grid.appendChild(card));
