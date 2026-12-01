@@ -177,4 +177,193 @@ async function toggleSaved(type,id,button){
    const {error}=await supabaseClient.from('saved_items').delete().eq('user_id',currentUser.id).eq('item_type',type).eq('item_id',id);
    if(error)throw error;savedItems.delete(key);
   }else{
-   const {error}=await supabaseClient.from('sa
+   const {error}=await supabaseClient.from('saved_items').insert({user_id:currentUser.id,item_type:type,item_id:id});
+   if(error&&error.code!=='23505')throw error;savedItems.add(key);
+  }
+  if(button){button.classList.toggle('saved',!wasSaved);button.querySelector('span').textContent=wasSaved?'Guardar':'Guardado';button.setAttribute('aria-pressed',String(!wasSaved))}
+  showNotice(wasSaved?'Conteúdo retirado dos Guardados.':'Conteúdo guardado com sucesso.');
+ }catch(err){showNotice('Não foi possível guardar: '+(err.message||'tente novamente.'));console.error('NexaServ saved:',err)}
+ finally{if(button)button.disabled=false}
+}
+function showNotice(s){const e=$('notice');e.textContent=s;e.classList.add('show');clearTimeout(window.noticeTimer);window.noticeTimer=setTimeout(()=>e.classList.remove('show'),3800)}
+function escapeHtml(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function dateLabel(s){const d=new Date(s);return isNaN(d)?'':d.toLocaleString('pt-PT',{dateStyle:'medium',timeStyle:'short'})}
+function toggleSearch(){const e=$('searchPanel');e.classList.toggle('open');if(e.classList.contains('open'))$('homeSearch').focus()}
+function searchServices(e){e.preventDefault();const q=$('homeSearch').value.trim();location.href='servicos.html'+(q?'?q='+encodeURIComponent(q):'')}
+
+function openSettings(){
+ const overlay=$('settingsOverlay');if(!overlay)return;
+ $('settingDark').checked=document.body.classList.contains('dark-mode');
+ $('settingLanguage').value=localStorage.getItem('nexaserv_language')||'pt';
+ $('settingNotices').checked=localStorage.getItem('nexaserv_notices')!=='false';
+ overlay.classList.add('open');document.body.style.overflow='hidden';
+}
+function closeSettings(){$('settingsOverlay')?.classList.remove('open');document.body.style.overflow=''}
+function setTheme(enabled){document.body.classList.toggle('dark-mode',enabled);localStorage.setItem('nexaserv_theme',enabled?'dark':'light')}
+function saveSetting(key,value){localStorage.setItem(key,String(value))}
+function setLanguage(lang){
+ const supported=['pt','en','es','fr'];if(!supported.includes(lang))lang='pt';
+ localStorage.setItem('nexaserv_language',lang);
+ document.documentElement.lang=lang;
+ const names={pt:'Português',en:'English',es:'Español',fr:'Français'};
+ showNotice('Idioma selecionado: '+names[lang]+'. A tradução das páginas será aplicada por etapas.');
+}
+function goHome(){location.href='index.html'}function goAbout(){$('sobre').scrollIntoView({behavior:'smooth'})}
+
+function toggleProfileMenu(b){const m=$('profileMenu');m.classList.toggle('open');b.setAttribute('aria-expanded',m.classList.contains('open'))}
+document.addEventListener('click',e=>{if(!e.target.closest('.nav-wrap'))$('profileMenu').classList.remove('open');if(!e.target.closest('.notification-wrap')){$('notificationPanel')?.classList.remove('open');$('notificationsButton')?.setAttribute('aria-expanded','false')}});
+async function signOut(){const {error}=await supabaseClient.auth.signOut();if(error){showNotice('Não foi possível terminar a sessão.');return}location.href='conta.html'}
+async function getProvider(){const {data,error}=await supabaseClient.from('providers').select('id,title,category,whatsapp,provider_id').eq('provider_id',currentUser.id).maybeSingle();if(error)throw error;return data}
+function mediaHtml(url){const ext=(url.split('?')[0].split('.').pop()||'').toLowerCase(),u=escapeHtml(url);return ['mp4','webm','mov','m4v','ogv'].includes(ext)?`<video controls playsinline preload="metadata" src="${u}"></video>`:`<img loading="lazy" src="${u}" alt="Imagem da publicação">`}
+
+async function toggleLike(postId,button){
+ if(!currentUser){showNotice('Inicie sessão para gostar de uma publicação.');return}
+ if(button.disabled)return;
+ const wasLiked=button.dataset.liked==='true',oldCount=Number(button.dataset.count||0);
+ button.disabled=true;
+ try{
+  if(!wasLiked){
+   const {data:existing,error:checkError}=await supabaseClient.from('post_likes').select('id').eq('post_id',postId).eq('user_id',currentUser.id).maybeSingle();
+   if(checkError)throw checkError;
+   if(existing){button.dataset.liked='true';button.classList.add('liked');const label=button.querySelector('span');if(label)label.textContent='Gostei';return}
+  }
+  const result=wasLiked
+   ?await supabaseClient.from('post_likes').delete().eq('post_id',postId).eq('user_id',currentUser.id)
+   :await supabaseClient.from('post_likes').insert({post_id:postId,user_id:currentUser.id});
+  if(result.error)throw result.error;
+  const liked=!wasLiked,count=Math.max(0,oldCount+(liked?1:-1));
+  button.dataset.liked=String(liked);button.dataset.count=String(count);button.classList.toggle('liked',liked);
+  const label=button.querySelector('span');if(label)label.textContent=liked?'Gostei':'Gostar';
+  const counter=$('like-count-'+postId);if(counter&&counter.lastChild)counter.lastChild.textContent=count+' '+(count===1?'Gosto':'Gostos');
+ }catch(err){showNotice('Não foi possível registar o gosto. Tente novamente.');console.error('NexaServ like:',err)}
+ finally{button.disabled=false}
+}
+
+async function loadFeed(){
+ const {data,error}=await supabaseClient.from('posts').select('id,provider_id,content,media_urls,created_at,providers(id,title,category,whatsapp)').order('created_at',{ascending:false}).limit(50);
+ if(error){$('feed').innerHTML='<div class="empty"><strong>Não foi possível carregar o mural.</strong>'+escapeHtml(error.message)+'</div>';return}
+ if(!data?.length){$('feed').innerHTML='<div class="empty"><strong>Ainda não há publicações.</strong>Seja o primeiro a partilhar um trabalho ou projeto.</div>';return}
+ const ids=data.map(p=>p.id);
+ const {data:likes,error:likesError}=await supabaseClient.from('post_likes').select('post_id,user_id').in('post_id',ids);
+ if(likesError)console.error('Erro ao carregar gostos:',likesError);
+ const counts={},mine=new Set();
+ (likes||[]).forEach(l=>{counts[l.post_id]=(counts[l.post_id]||0)+1;if(currentUser&&l.user_id===currentUser.id)mine.add(l.post_id)});
+ $('feed').innerHTML=data.map(p=>{
+  const pro=p.providers||{},name=pro.title||'Profissional NexaServ',media=Array.isArray(p.media_urls)?p.media_urls:[],count=counts[p.id]||0,liked=mine.has(p.id);
+  const wa=pro.whatsapp?`<a class="text-btn whatsapp-action" href="https://wa.me/${encodeURIComponent(String(pro.whatsapp).replace(/\D/g,''))}" target="_blank" rel="noopener" aria-label="Contactar ${escapeHtml(name)} pelo WhatsApp"><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 11.7a8.2 8.2 0 0 1-12.1 7.2L3 20l1.2-4.8a8.2 8.2 0 1 1 16-3.5Z"/><path d="M8.8 8.1c.2-.4.4-.4.7-.4h.5c.2 0 .4.1.5.4l.7 1.7c.1.2.1.4-.1.6l-.5.6c-.2.2-.2.4 0 .6.5.9 1.2 1.6 2.1 2.1.2.1.4.1.6-.1l.7-.8c.2-.2.4-.2.6-.1l1.6.8c.2.1.3.3.3.5 0 .4-.2 1.1-.7 1.5-.5.4-1.1.6-1.8.5-1-.1-2.3-.7-3.6-1.8-1.2-1-2.1-2.3-2.4-3.3-.3-1 .1-2 .8-2.8Z"/></svg><span>WhatsApp</span></a>`:'';
+  return `<article class="post" id="post-${escapeHtml(p.id)}">
+   <div class="post-head"><div class="avatar">${escapeHtml(name.charAt(0).toUpperCase())}</div><div><div class="post-author">${escapeHtml(name)}</div><div class="post-meta">${escapeHtml(pro.category||'Profissional')} · ${escapeHtml(dateLabel(p.created_at))}</div></div></div>
+   ${p.content?`<div class="post-text">${escapeHtml(p.content)}</div>`:''}
+   ${media.length?`<div class="post-media">${media.map(mediaHtml).join('')}</div>`:''}
+   <div class="post-actions">
+    <div class="like-group">
+     <button class="like-btn ${liked?'liked':''}" data-liked="${liked}" data-count="${count}" onclick="toggleLike('${escapeHtml(p.id)}',this)"><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.8c0 5.2-8.8 11-8.8 11s-8.8-5.8-8.8-11a4.8 4.8 0 0 1 8.8-2.6 4.8 4.8 0 0 1 8.8 2.6Z"/></svg><span>${liked?'Gostei':'Gostar'}</span></button>
+      <span class="like-count" id="like-count-${escapeHtml(p.id)}"><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.8c0 5.2-8.8 11-8.8 11s-8.8-5.8-8.8-11a4.8 4.8 0 0 1 8.8-2.6 4.8 4.8 0 0 1 8.8 2.6Z"/></svg>${count} ${count===1?'Gosto':'Gostos'}</span>
+    </div>
+    <button class="text-btn" onclick="toggleComments('${escapeHtml(p.id)}')"><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5 7.4 7.4 0 0 1-3.4-.8L4 20l1.2-4.4a7.5 7.5 0 1 1 14.8-4.1Z"/><path d="M8 11h.01M12 11h.01M16 11h.01"/></svg><span>Comentários</span></button>${wa}
+    <button class="text-btn save-action ${savedItems.has(savedKey('post',p.id))?'saved':''}" aria-pressed="${savedItems.has(savedKey('post',p.id))}" onclick="toggleSaved('post','${escapeHtml(p.id)}',this)"><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21l-6-4-6 4z"/></svg><span>${savedItems.has(savedKey('post',p.id))?'Guardado':'Guardar'}</span></button>
+   </div>
+   <div class="comments" id="comments-${escapeHtml(p.id)}" hidden><div class="comment-list">A carregar...</div>
+    <form class="comment-form" onsubmit="addComment(event,'${escapeHtml(p.id)}')"><input maxlength="1500" required placeholder="Escreva um comentário..."><button>Enviar</button></form>
+   </div>
+  </article>`;
+ }).join('');
+}
+
+async function loadNotifications(){
+ if(!currentProvider)return;
+ const list=$('notificationList'),{data,error}=await supabaseClient.from('notifications').select('id,actor_provider_id,post_id,message,is_read,created_at').eq('recipient_provider_id',currentProvider.id).order('created_at',{ascending:false}).limit(30);
+ if(error){list.textContent='Não foi possível carregar notificações.';console.error('NexaServ notifications:',error);return}
+ const rows=data||[],unread=rows.filter(n=>!n.is_read).length,badge=$('notificationBadge');
+ badge.textContent=unread>9?'9+':String(unread);badge.classList.toggle('show',unread>0);
+ if(!rows.length){list.className='notification-empty';list.textContent='Não tens notificações por enquanto.';return}
+ list.className='';
+ list.innerHTML=rows.map(n=>`<div><button class="notification-item ${n.is_read?'':'unread'}" onclick="openNotification('${escapeHtml(n.id)}','${escapeHtml(n.post_id||'')}')">${escapeHtml(n.message||'Nova notificação')}</button><small class="notification-date">${escapeHtml(dateLabel(n.created_at))}</small></div>`).join('');
+}
+function closeNotifications(){const panel=$('notificationPanel'),button=$('notificationsButton');if(panel)panel.classList.remove('open');if(button)button.setAttribute('aria-expanded','false')}
+function toggleNotifications(button){const panel=$('notificationPanel');panel.classList.toggle('open');button.setAttribute('aria-expanded',panel.classList.contains('open'));if(panel.classList.contains('open'))loadNotifications()}
+async function openNotification(id,postId){
+ const {error}=await supabaseClient.from('notifications').update({is_read:true}).eq('id',id).eq('recipient_provider_id',currentProvider.id);
+ if(error){showNotice('Não foi possível marcar a notificação como lida.');console.error(error);return}
+ await loadNotifications();closeNotifications();
+ if(postId){const target=$('post-'+postId);if(target){target.scrollIntoView({behavior:'smooth',block:'center'});target.classList.add('highlight');setTimeout(()=>target.classList.remove('highlight'),2500)}else showNotice('A publicação já não está visível no mural.')}
+}
+function subscribeNotifications(){
+ if(!currentProvider)return;
+ if(notificationChannel)supabaseClient.removeChannel(notificationChannel);
+ notificationChannel=supabaseClient.channel('nexaserv-notifications-'+currentProvider.id)
+ .on('postgres_changes',{event:'INSERT',schema:'public',table:'notifications',filter:'recipient_provider_id=eq.'+currentProvider.id},payload=>{showNotice(payload.new?.message||'Tens uma nova notificação.');loadNotifications()})
+ .subscribe(status=>{if(status==='CHANNEL_ERROR')console.warn('Realtime de notificações indisponível; a lista continua a poder ser atualizada ao abrir o sino.')});
+}
+async function toggleComments(id){const el=$('comments-'+id);el.hidden=!el.hidden;if(!el.hidden)await loadComments(id)}
+async function loadComments(id){
+ const box=$('comments-'+id),list=box.querySelector('.comment-list');
+ const {data,error}=await supabaseClient.from('post_comments').select('id,content,created_at,providers(title)').eq('post_id',id).order('created_at',{ascending:true});
+ if(error){list.textContent='Não foi possível carregar comentários.';return}
+ list.innerHTML=data.length?data.map(c=>`<div class="comment"><strong>${escapeHtml(c.providers?.title||'Profissional')}</strong><p>${escapeHtml(c.content)}</p><small>${escapeHtml(dateLabel(c.created_at))}</small></div>`).join(''):'<div class="post-meta">Ainda não há comentários.</div>';
+}
+async function addComment(e,id){
+ e.preventDefault();
+ if(!currentProvider){showNotice('Precisa de um perfil profissional para comentar.');return}
+ const f=e.currentTarget,input=f.querySelector('input'),content=input.value.trim();if(!content)return;
+ const b=f.querySelector('button');b.disabled=true;
+ try{
+  const {error:commentError}=await supabaseClient.from('post_comments').insert({post_id:id,provider_id:currentProvider.id,content});
+  if(commentError)throw commentError;
+  input.value='';
+  // Notifica o autor da publicação, exceto quando comenta na própria publicação.
+  const {data:post,error:postError}=await supabaseClient.from('posts').select('provider_id').eq('id',id).maybeSingle();
+  if(postError)throw postError;
+  if(post?.provider_id&&post.provider_id!==currentProvider.id){
+   const actorName=currentProvider.title||'Um profissional';
+   const {error:notificationError}=await supabaseClient.from('notifications').insert({
+    recipient_provider_id:post.provider_id,
+    actor_provider_id:currentProvider.id,
+    post_id:id,
+    message:actorName+' comentou na tua publicação.',
+    is_read:false
+   });
+   if(notificationError)console.error('Comentário publicado, mas a notificação não foi criada:',notificationError);
+  }
+  await loadComments(id);
+  showNotice('Comentário publicado.');
+ }catch(err){showNotice('Não foi possível comentar: '+(err.message||'tente novamente.'));console.error('NexaServ comment:',err)}
+ finally{b.disabled=false}
+}
+async function publishPost(e){
+ e.preventDefault();const content=$('postText').value.trim(),files=[...$('postFiles').files];
+ if(!content&&!files.length){showNotice('Escreva algo ou escolha uma foto/vídeo.');return}
+ if(!currentProvider){showNotice('Crie primeiro o seu perfil profissional para publicar.');return}
+ const b=$('publishBtn');b.disabled=true;b.textContent='A publicar...';const urls=[];
+ try{
+  for(const f of files){
+   const name=f.name.replace(/[^a-zA-Z0-9._-]/g,'_'),path=`${currentUser.id}/posts/${Date.now()}_${Math.random().toString(36).slice(2,8)}_${name}`;
+   const {error}=await supabaseClient.storage.from(BUCKET).upload(path,f,{cacheControl:'3600',upsert:false,contentType:f.type||undefined});
+   if(error)throw error;urls.push(supabaseClient.storage.from(BUCKET).getPublicUrl(path).data.publicUrl);
+  }
+  const {error}=await supabaseClient.from('posts').insert({provider_id:currentProvider.id,content,media_urls:urls});
+  if(error)throw error;
+  $('postText').value='';$('postFiles').value='';$('selectedFiles').textContent='Pode adicionar fotos e vídeos à publicação.';
+  showNotice('Publicação partilhada com sucesso.');await loadFeed();
+ }catch(err){showNotice('Não foi possível publicar: '+(err.message||'verifique as permissões de armazenamento.'))}
+ finally{b.disabled=false;b.textContent='Publicar'}
+}
+$('postForm').addEventListener('submit',publishPost);
+$('postFiles').addEventListener('change',()=>{$('selectedFiles').textContent=[...$('postFiles').files].map(f=>f.name).join(' · ')||'Pode adicionar fotos e vídeos à publicação.'});
+async function init(){
+ if(!supabaseClient){location.replace('conta.html');return}
+ const {data,error}=await supabaseClient.auth.getSession();if(error||!data.session){location.replace('conta.html');return}
+ currentUser=data.session.user;
+ try{
+  currentProvider=await getProvider();
+  if(currentProvider){const n=currentProvider.title||'Profissional';$('myName').textContent=n;$('myAvatar').textContent=n.charAt(0).toUpperCase()}
+  else{$('myName').textContent='Conta sem perfil profissional';$('postText').placeholder='Crie primeiro o seu perfil profissional para poder publicar.';$('publishBtn').disabled=true}
+  await loadFeed();if(currentProvider){await loadNotifications();subscribeNotifications()}
+ }catch(err){$('feed').innerHTML='<div class="empty"><strong>Não foi possível iniciar o mural.</strong>'+escapeHtml(err.message)+'</div>';console.error('NexaServ init:',err)}
+ document.body.classList.remove('waiting');
+}
+$('year').textContent=new Date().getFullYear();
+if(localStorage.getItem('nexaserv_theme')==='dark')document.body.classList.add('dark-mode');
+const preferredLanguage=localStorage.getItem('nexaserv_language')||'pt';document.documentElement.lang=preferredLanguage;
+init();
+</script></body></html>
