@@ -49,6 +49,33 @@ h1{font-size:clamp(27px,5vw,40px);line-height:1.1;margin:0 0 10px}.hero p{color:
 .notification-badge{position:absolute;right:1px;top:0;min-width:18px;height:18px;padding:0 4px;border-radius:20px;background:#d93025;color:white;font-size:11px;font-weight:800;display:none;place-items:center;border:2px solid white}.notification-badge.show{display:grid}
 .post.highlight{outline:3px solid #80b8e8;transition:outline .3s}
 .notice{display:none;position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#142b49;color:#fff;padding:12px 16px;border-radius:12px;z-index:60;max-width:90%;text-align:center}.notice.show{display:block}
+
+.settings-overlay{display:none;position:fixed;inset:0;z-index:120;background:#0d1b2acc;padding:18px;overflow-y:auto}
+.settings-overlay.open{display:flex;align-items:flex-start;justify-content:center}
+.settings-dialog{width:min(100%,620px);margin:24px auto;background:#fff;border-radius:18px;box-shadow:0 20px 60px #0003;overflow:hidden}
+.settings-head{display:flex;align-items:center;justify-content:space-between;padding:19px 21px;background:#fff;border-bottom:1px solid var(--line)}
+.settings-head h2{margin:0;color:var(--navy);font-size:22px}
+.settings-close{width:38px;height:38px;border:0;border-radius:10px;background:#f1f5f9;color:var(--navy);font-size:23px}
+.settings-body{padding:18px 20px 22px}
+.settings-group{margin:0 0 19px}
+.settings-group h3{margin:0 0 9px;color:var(--navy);font-size:15px}
+.settings-item{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 0;border-bottom:1px solid #edf0f4}
+.settings-item:last-child{border-bottom:0}
+.settings-item strong{display:block;color:#1c2d43;font-size:14px}
+.settings-item small{display:block;color:var(--muted);font-size:12px;margin-top:4px;line-height:1.4}
+.settings-item select{max-width:155px;border:1px solid var(--line);border-radius:9px;padding:9px;background:#fff;color:var(--navy)}
+.settings-item input[type=checkbox]{width:19px;height:19px;accent-color:var(--blue)}
+.settings-link{border:0;border-radius:9px;background:#edf4fa;color:var(--blue);padding:9px 12px;font-weight:700;white-space:nowrap}
+body.dark-mode{--bg:#101923;--muted:#aab8c8;--line:#29394a;background:var(--bg);color:#e8eef5}
+body.dark-mode .site-header,body.dark-mode .profile-menu,body.dark-mode .composer,body.dark-mode .post,body.dark-mode .empty,body.dark-mode .settings-dialog,body.dark-mode .settings-head{background:#182635;color:#e8eef5}
+body.dark-mode .brand,body.dark-mode .post-author,body.dark-mode .section-title,body.dark-mode .settings-head h2,body.dark-mode .settings-group h3,body.dark-mode .settings-item strong{color:#e8eef5}
+body.dark-mode .profile-menu a,body.dark-mode .profile-menu button,body.dark-mode .icon-btn{color:#d8e5f2}
+body.dark-mode .search-form,body.dark-mode .search-form input,body.dark-mode .settings-item select{background:#182635;color:#e8eef5}
+body.dark-mode .post-actions .text-btn,body.dark-mode .like-btn,body.dark-mode .settings-link{background:#24384c;color:#b9d8f5}
+body.dark-mode .notification-panel{background:#101923}
+body.dark-mode .notification-title,body.dark-mode .notification-item{background:#182635;color:#e8eef5}
+body.dark-mode .about{background:#1c3042}
+
 @media(max-width:760px){.post-actions{gap:5px;padding-top:12px}.post-actions .text-btn,.like-btn{font-size:13px;padding:9px 3px;gap:5px}.action-icon{width:17px;height:17px;flex-basis:17px}.like-count{font-size:11px}.header-inner{padding:8px 10px;gap:7px;flex-wrap:wrap}.brand{font-size:22px}.main-nav{order:3;flex-basis:100%;justify-content:space-between;border-top:1px solid var(--line);padding-top:5px}.icon-btn{width:39px;height:39px}.header-actions{margin-left:auto}main{padding:18px 12px 30px}.hero{padding:24px 20px}.composer,.post{padding:14px}.search-panel{padding:0 12px 14px}.post-media{grid-template-columns:1fr}}
 @media(min-width:761px){.main-nav{order:2}.header-actions{order:3}}
 </style>
@@ -89,7 +116,45 @@ h1{font-size:clamp(27px,5vw,40px);line-height:1.1;margin:0 0 10px}.hero p{color:
 </form></section>
 <section><h2 class="section-title">Publicações recentes</h2><div id="feed" class="empty">A carregar publicações...</div></section>
 <section class="about" id="sobre"><h2>Sobre nós</h2><p>O NexaServ aproxima pessoas que procuram serviços dos profissionais que os realizam. Aqui, os profissionais podem mostrar os seus projetos, partilhar experiências e dar a conhecer o seu trabalho.</p></section>
-</main><footer>© <span id="year"></span> NexaServ — Encontre. Partilhe. Evolua.</footer><div class="notice" id="notice" role="status"></div>
+</main>
+<div class="settings-overlay" id="settingsOverlay" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" onclick="if(event.target===this)closeSettings()">
+ <section class="settings-dialog">
+  <div class="settings-head"><h2 id="settingsTitle">Definições</h2><button class="settings-close" type="button" aria-label="Fechar" onclick="closeSettings()">×</button></div>
+  <div class="settings-body">
+   <section class="settings-group">
+    <h3>Conta e segurança</h3>
+    <div class="settings-item"><div><strong>Dados da conta</strong><small>Consultar e atualizar os dados da tua conta.</small></div><button class="settings-link" onclick="location.href='conta.html'">Abrir conta</button></div>
+    <div class="settings-item"><div><strong>Terminar sessão</strong><small>Sair da tua conta neste dispositivo.</small></div><button class="settings-link" onclick="signOut()">Sair</button></div>
+   </section>
+   <section class="settings-group">
+    <h3>Notificações</h3>
+    <div class="settings-item"><div><strong>Mostrar avisos no mural</strong><small>Controla os avisos apresentados nesta sessão.</small></div><input id="settingNotices" type="checkbox" checked onchange="saveSetting('nexaserv_notices',this.checked)"></div>
+   </section>
+   <section class="settings-group">
+    <h3>Privacidade</h3>
+    <div class="settings-item"><div><strong>Visibilidade do perfil</strong><small>Os perfis profissionais publicados podem ser encontrados no NexaServ.</small></div><button class="settings-link" onclick="location.href='dono.html'">Ver perfil</button></div>
+   </section>
+   <section class="settings-group">
+    <h3>Aparência</h3>
+    <div class="settings-item"><div><strong>Tema escuro</strong><small>Aplicar um tema mais escuro à plataforma.</small></div><input id="settingDark" type="checkbox" onchange="setTheme(this.checked)"></div>
+   </section>
+   <section class="settings-group">
+    <h3>Idioma</h3>
+    <div class="settings-item"><div><strong>Idioma da plataforma</strong><small>Escolhe o idioma preferido para a interface.</small></div>
+     <select id="settingLanguage" onchange="setLanguage(this.value)">
+      <option value="pt">Português</option><option value="en">English</option><option value="es">Español</option><option value="fr">Français</option>
+     </select>
+    </div>
+    <small id="languageNote" style="color:var(--muted);line-height:1.4">A preferência fica guardada neste dispositivo. A tradução completa das restantes páginas será feita por etapas.</small>
+   </section>
+   <section class="settings-group">
+    <h3>Sobre o NexaServ</h3>
+    <div class="settings-item"><div><strong>NexaServ</strong><small>Encontre. Partilhe. Evolua.</small></div><span style="color:var(--muted);font-size:13px">Versão inicial</span></div>
+   </section>
+  </div>
+ </section>
+</div>
+<footer>© <span id="year"></span> NexaServ — Encontre. Partilhe. Evolua.</footer><div class="notice" id="notice" role="status"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 'use strict';
@@ -112,171 +177,4 @@ async function toggleSaved(type,id,button){
    const {error}=await supabaseClient.from('saved_items').delete().eq('user_id',currentUser.id).eq('item_type',type).eq('item_id',id);
    if(error)throw error;savedItems.delete(key);
   }else{
-   const {error}=await supabaseClient.from('saved_items').insert({user_id:currentUser.id,item_type:type,item_id:id});
-   if(error&&error.code!=='23505')throw error;savedItems.add(key);
-  }
-  if(button){button.classList.toggle('saved',!wasSaved);button.querySelector('span').textContent=wasSaved?'Guardar':'Guardado';button.setAttribute('aria-pressed',String(!wasSaved))}
-  showNotice(wasSaved?'Conteúdo retirado dos Guardados.':'Conteúdo guardado com sucesso.');
- }catch(err){showNotice('Não foi possível guardar: '+(err.message||'tente novamente.'));console.error('NexaServ saved:',err)}
- finally{if(button)button.disabled=false}
-}
-function showNotice(s){const e=$('notice');e.textContent=s;e.classList.add('show');clearTimeout(window.noticeTimer);window.noticeTimer=setTimeout(()=>e.classList.remove('show'),3800)}
-function escapeHtml(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function dateLabel(s){const d=new Date(s);return isNaN(d)?'':d.toLocaleString('pt-PT',{dateStyle:'medium',timeStyle:'short'})}
-function toggleSearch(){const e=$('searchPanel');e.classList.toggle('open');if(e.classList.contains('open'))$('homeSearch').focus()}
-function searchServices(e){e.preventDefault();const q=$('homeSearch').value.trim();location.href='servicos.html'+(q?'?q='+encodeURIComponent(q):'')}
-function openSettings(){showNotice('As definições serão organizadas numa próxima etapa.')}function goHome(){location.href='index.html'}function goAbout(){$('sobre').scrollIntoView({behavior:'smooth'})}
-function toggleProfileMenu(b){const m=$('profileMenu');m.classList.toggle('open');b.setAttribute('aria-expanded',m.classList.contains('open'))}
-document.addEventListener('click',e=>{if(!e.target.closest('.nav-wrap'))$('profileMenu').classList.remove('open');if(!e.target.closest('.notification-wrap')){$('notificationPanel')?.classList.remove('open');$('notificationsButton')?.setAttribute('aria-expanded','false')}});
-async function signOut(){const {error}=await supabaseClient.auth.signOut();if(error){showNotice('Não foi possível terminar a sessão.');return}location.href='conta.html'}
-async function getProvider(){const {data,error}=await supabaseClient.from('providers').select('id,title,category,whatsapp,provider_id').eq('provider_id',currentUser.id).maybeSingle();if(error)throw error;return data}
-function mediaHtml(url){const ext=(url.split('?')[0].split('.').pop()||'').toLowerCase(),u=escapeHtml(url);return ['mp4','webm','mov','m4v','ogv'].includes(ext)?`<video controls playsinline preload="metadata" src="${u}"></video>`:`<img loading="lazy" src="${u}" alt="Imagem da publicação">`}
-
-async function toggleLike(postId,button){
- if(!currentUser){showNotice('Inicie sessão para gostar de uma publicação.');return}
- if(button.disabled)return;
- const wasLiked=button.dataset.liked==='true',oldCount=Number(button.dataset.count||0);
- button.disabled=true;
- try{
-  if(!wasLiked){
-   const {data:existing,error:checkError}=await supabaseClient.from('post_likes').select('id').eq('post_id',postId).eq('user_id',currentUser.id).maybeSingle();
-   if(checkError)throw checkError;
-   if(existing){button.dataset.liked='true';button.classList.add('liked');const label=button.querySelector('span');if(label)label.textContent='Gostei';return}
-  }
-  const result=wasLiked
-   ?await supabaseClient.from('post_likes').delete().eq('post_id',postId).eq('user_id',currentUser.id)
-   :await supabaseClient.from('post_likes').insert({post_id:postId,user_id:currentUser.id});
-  if(result.error)throw result.error;
-  const liked=!wasLiked,count=Math.max(0,oldCount+(liked?1:-1));
-  button.dataset.liked=String(liked);button.dataset.count=String(count);button.classList.toggle('liked',liked);
-  const label=button.querySelector('span');if(label)label.textContent=liked?'Gostei':'Gostar';
-  const counter=$('like-count-'+postId);if(counter&&counter.lastChild)counter.lastChild.textContent=count+' '+(count===1?'Gosto':'Gostos');
- }catch(err){showNotice('Não foi possível registar o gosto. Tente novamente.');console.error('NexaServ like:',err)}
- finally{button.disabled=false}
-}
-
-async function loadFeed(){
- const {data,error}=await supabaseClient.from('posts').select('id,provider_id,content,media_urls,created_at,providers(id,title,category,whatsapp)').order('created_at',{ascending:false}).limit(50);
- if(error){$('feed').innerHTML='<div class="empty"><strong>Não foi possível carregar o mural.</strong>'+escapeHtml(error.message)+'</div>';return}
- if(!data?.length){$('feed').innerHTML='<div class="empty"><strong>Ainda não há publicações.</strong>Seja o primeiro a partilhar um trabalho ou projeto.</div>';return}
- const ids=data.map(p=>p.id);
- const {data:likes,error:likesError}=await supabaseClient.from('post_likes').select('post_id,user_id').in('post_id',ids);
- if(likesError)console.error('Erro ao carregar gostos:',likesError);
- const counts={},mine=new Set();
- (likes||[]).forEach(l=>{counts[l.post_id]=(counts[l.post_id]||0)+1;if(currentUser&&l.user_id===currentUser.id)mine.add(l.post_id)});
- $('feed').innerHTML=data.map(p=>{
-  const pro=p.providers||{},name=pro.title||'Profissional NexaServ',media=Array.isArray(p.media_urls)?p.media_urls:[],count=counts[p.id]||0,liked=mine.has(p.id);
-  const wa=pro.whatsapp?`<a class="text-btn whatsapp-action" href="https://wa.me/${encodeURIComponent(String(pro.whatsapp).replace(/\D/g,''))}" target="_blank" rel="noopener" aria-label="Contactar ${escapeHtml(name)} pelo WhatsApp"><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 11.7a8.2 8.2 0 0 1-12.1 7.2L3 20l1.2-4.8a8.2 8.2 0 1 1 16-3.5Z"/><path d="M8.8 8.1c.2-.4.4-.4.7-.4h.5c.2 0 .4.1.5.4l.7 1.7c.1.2.1.4-.1.6l-.5.6c-.2.2-.2.4 0 .6.5.9 1.2 1.6 2.1 2.1.2.1.4.1.6-.1l.7-.8c.2-.2.4-.2.6-.1l1.6.8c.2.1.3.3.3.5 0 .4-.2 1.1-.7 1.5-.5.4-1.1.6-1.8.5-1-.1-2.3-.7-3.6-1.8-1.2-1-2.1-2.3-2.4-3.3-.3-1 .1-2 .8-2.8Z"/></svg><span>WhatsApp</span></a>`:'';
-  return `<article class="post" id="post-${escapeHtml(p.id)}">
-   <div class="post-head"><div class="avatar">${escapeHtml(name.charAt(0).toUpperCase())}</div><div><div class="post-author">${escapeHtml(name)}</div><div class="post-meta">${escapeHtml(pro.category||'Profissional')} · ${escapeHtml(dateLabel(p.created_at))}</div></div></div>
-   ${p.content?`<div class="post-text">${escapeHtml(p.content)}</div>`:''}
-   ${media.length?`<div class="post-media">${media.map(mediaHtml).join('')}</div>`:''}
-   <div class="post-actions">
-    <div class="like-group">
-     <button class="like-btn ${liked?'liked':''}" data-liked="${liked}" data-count="${count}" onclick="toggleLike('${escapeHtml(p.id)}',this)"><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.8c0 5.2-8.8 11-8.8 11s-8.8-5.8-8.8-11a4.8 4.8 0 0 1 8.8-2.6 4.8 4.8 0 0 1 8.8 2.6Z"/></svg><span>${liked?'Gostei':'Gostar'}</span></button>
-      <span class="like-count" id="like-count-${escapeHtml(p.id)}"><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.8c0 5.2-8.8 11-8.8 11s-8.8-5.8-8.8-11a4.8 4.8 0 0 1 8.8-2.6 4.8 4.8 0 0 1 8.8 2.6Z"/></svg>${count} ${count===1?'Gosto':'Gostos'}</span>
-    </div>
-    <button class="text-btn" onclick="toggleComments('${escapeHtml(p.id)}')"><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5 7.4 7.4 0 0 1-3.4-.8L4 20l1.2-4.4a7.5 7.5 0 1 1 14.8-4.1Z"/><path d="M8 11h.01M12 11h.01M16 11h.01"/></svg><span>Comentários</span></button>${wa}
-    <button class="text-btn save-action ${savedItems.has(savedKey('post',p.id))?'saved':''}" aria-pressed="${savedItems.has(savedKey('post',p.id))}" onclick="toggleSaved('post','${escapeHtml(p.id)}',this)"><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21l-6-4-6 4z"/></svg><span>${savedItems.has(savedKey('post',p.id))?'Guardado':'Guardar'}</span></button>
-   </div>
-   <div class="comments" id="comments-${escapeHtml(p.id)}" hidden><div class="comment-list">A carregar...</div>
-    <form class="comment-form" onsubmit="addComment(event,'${escapeHtml(p.id)}')"><input maxlength="1500" required placeholder="Escreva um comentário..."><button>Enviar</button></form>
-   </div>
-  </article>`;
- }).join('');
-}
-
-async function loadNotifications(){
- if(!currentProvider)return;
- const list=$('notificationList'),{data,error}=await supabaseClient.from('notifications').select('id,actor_provider_id,post_id,message,is_read,created_at').eq('recipient_provider_id',currentProvider.id).order('created_at',{ascending:false}).limit(30);
- if(error){list.textContent='Não foi possível carregar notificações.';console.error('NexaServ notifications:',error);return}
- const rows=data||[],unread=rows.filter(n=>!n.is_read).length,badge=$('notificationBadge');
- badge.textContent=unread>9?'9+':String(unread);badge.classList.toggle('show',unread>0);
- if(!rows.length){list.className='notification-empty';list.textContent='Não tens notificações por enquanto.';return}
- list.className='';
- list.innerHTML=rows.map(n=>`<div><button class="notification-item ${n.is_read?'':'unread'}" onclick="openNotification('${escapeHtml(n.id)}','${escapeHtml(n.post_id||'')}')">${escapeHtml(n.message||'Nova notificação')}</button><small class="notification-date">${escapeHtml(dateLabel(n.created_at))}</small></div>`).join('');
-}
-function closeNotifications(){const panel=$('notificationPanel'),button=$('notificationsButton');if(panel)panel.classList.remove('open');if(button)button.setAttribute('aria-expanded','false')}
-function toggleNotifications(button){const panel=$('notificationPanel');panel.classList.toggle('open');button.setAttribute('aria-expanded',panel.classList.contains('open'));if(panel.classList.contains('open'))loadNotifications()}
-async function openNotification(id,postId){
- const {error}=await supabaseClient.from('notifications').update({is_read:true}).eq('id',id).eq('recipient_provider_id',currentProvider.id);
- if(error){showNotice('Não foi possível marcar a notificação como lida.');console.error(error);return}
- await loadNotifications();closeNotifications();
- if(postId){const target=$('post-'+postId);if(target){target.scrollIntoView({behavior:'smooth',block:'center'});target.classList.add('highlight');setTimeout(()=>target.classList.remove('highlight'),2500)}else showNotice('A publicação já não está visível no mural.')}
-}
-function subscribeNotifications(){
- if(!currentProvider)return;
- if(notificationChannel)supabaseClient.removeChannel(notificationChannel);
- notificationChannel=supabaseClient.channel('nexaserv-notifications-'+currentProvider.id)
- .on('postgres_changes',{event:'INSERT',schema:'public',table:'notifications',filter:'recipient_provider_id=eq.'+currentProvider.id},payload=>{showNotice(payload.new?.message||'Tens uma nova notificação.');loadNotifications()})
- .subscribe(status=>{if(status==='CHANNEL_ERROR')console.warn('Realtime de notificações indisponível; a lista continua a poder ser atualizada ao abrir o sino.')});
-}
-async function toggleComments(id){const el=$('comments-'+id);el.hidden=!el.hidden;if(!el.hidden)await loadComments(id)}
-async function loadComments(id){
- const box=$('comments-'+id),list=box.querySelector('.comment-list');
- const {data,error}=await supabaseClient.from('post_comments').select('id,content,created_at,providers(title)').eq('post_id',id).order('created_at',{ascending:true});
- if(error){list.textContent='Não foi possível carregar comentários.';return}
- list.innerHTML=data.length?data.map(c=>`<div class="comment"><strong>${escapeHtml(c.providers?.title||'Profissional')}</strong><p>${escapeHtml(c.content)}</p><small>${escapeHtml(dateLabel(c.created_at))}</small></div>`).join(''):'<div class="post-meta">Ainda não há comentários.</div>';
-}
-async function addComment(e,id){
- e.preventDefault();
- if(!currentProvider){showNotice('Precisa de um perfil profissional para comentar.');return}
- const f=e.currentTarget,input=f.querySelector('input'),content=input.value.trim();if(!content)return;
- const b=f.querySelector('button');b.disabled=true;
- try{
-  const {error:commentError}=await supabaseClient.from('post_comments').insert({post_id:id,provider_id:currentProvider.id,content});
-  if(commentError)throw commentError;
-  input.value='';
-  // Notifica o autor da publicação, exceto quando comenta na própria publicação.
-  const {data:post,error:postError}=await supabaseClient.from('posts').select('provider_id').eq('id',id).maybeSingle();
-  if(postError)throw postError;
-  if(post?.provider_id&&post.provider_id!==currentProvider.id){
-   const actorName=currentProvider.title||'Um profissional';
-   const {error:notificationError}=await supabaseClient.from('notifications').insert({
-    recipient_provider_id:post.provider_id,
-    actor_provider_id:currentProvider.id,
-    post_id:id,
-    message:actorName+' comentou na tua publicação.',
-    is_read:false
-   });
-   if(notificationError)console.error('Comentário publicado, mas a notificação não foi criada:',notificationError);
-  }
-  await loadComments(id);
-  showNotice('Comentário publicado.');
- }catch(err){showNotice('Não foi possível comentar: '+(err.message||'tente novamente.'));console.error('NexaServ comment:',err)}
- finally{b.disabled=false}
-}
-async function publishPost(e){
- e.preventDefault();const content=$('postText').value.trim(),files=[...$('postFiles').files];
- if(!content&&!files.length){showNotice('Escreva algo ou escolha uma foto/vídeo.');return}
- if(!currentProvider){showNotice('Crie primeiro o seu perfil profissional para publicar.');return}
- const b=$('publishBtn');b.disabled=true;b.textContent='A publicar...';const urls=[];
- try{
-  for(const f of files){
-   const name=f.name.replace(/[^a-zA-Z0-9._-]/g,'_'),path=`${currentUser.id}/posts/${Date.now()}_${Math.random().toString(36).slice(2,8)}_${name}`;
-   const {error}=await supabaseClient.storage.from(BUCKET).upload(path,f,{cacheControl:'3600',upsert:false,contentType:f.type||undefined});
-   if(error)throw error;urls.push(supabaseClient.storage.from(BUCKET).getPublicUrl(path).data.publicUrl);
-  }
-  const {error}=await supabaseClient.from('posts').insert({provider_id:currentProvider.id,content,media_urls:urls});
-  if(error)throw error;
-  $('postText').value='';$('postFiles').value='';$('selectedFiles').textContent='Pode adicionar fotos e vídeos à publicação.';
-  showNotice('Publicação partilhada com sucesso.');await loadFeed();
- }catch(err){showNotice('Não foi possível publicar: '+(err.message||'verifique as permissões de armazenamento.'))}
- finally{b.disabled=false;b.textContent='Publicar'}
-}
-$('postForm').addEventListener('submit',publishPost);
-$('postFiles').addEventListener('change',()=>{$('selectedFiles').textContent=[...$('postFiles').files].map(f=>f.name).join(' · ')||'Pode adicionar fotos e vídeos à publicação.'});
-async function init(){
- if(!supabaseClient){location.replace('conta.html');return}
- const {data,error}=await supabaseClient.auth.getSession();if(error||!data.session){location.replace('conta.html');return}
- currentUser=data.session.user;
- try{
-  currentProvider=await getProvider();
-  if(currentProvider){const n=currentProvider.title||'Profissional';$('myName').textContent=n;$('myAvatar').textContent=n.charAt(0).toUpperCase()}
-  else{$('myName').textContent='Conta sem perfil profissional';$('postText').placeholder='Crie primeiro o seu perfil profissional para poder publicar.';$('publishBtn').disabled=true}
-  await loadFeed();if(currentProvider){await loadNotifications();subscribeNotifications()}
- }catch(err){$('feed').innerHTML='<div class="empty"><strong>Não foi possível iniciar o mural.</strong>'+escapeHtml(err.message)+'</div>';console.error('NexaServ init:',err)}
- document.body.classList.remove('waiting');
-}
-$('year').textContent=new Date().getFullYear();init();
-</script></body></html>
+   const {error}=await supabaseClient.from('sa
