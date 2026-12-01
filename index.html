@@ -185,11 +185,48 @@ async function toggleSaved(type,id,button){
  }catch(err){showNotice('Não foi possível guardar: '+(err.message||'tente novamente.'));console.error('NexaServ saved:',err)}
  finally{if(button)button.disabled=false}
 }
-function showNotice(s){const e=$('notice');e.textContent=s;e.classList.add('show');clearTimeout(window.noticeTimer);window.noticeTimer=setTimeout(()=>e.classList.remove('show'),3800)}
+function showNotice(s){const e=$('notice');e.textContent=translateText(s);e.classList.add('show');clearTimeout(window.noticeTimer);window.noticeTimer=setTimeout(()=>e.classList.remove('show'),3800)}
 function escapeHtml(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function dateLabel(s){const d=new Date(s);return isNaN(d)?'':d.toLocaleString('pt-PT',{dateStyle:'medium',timeStyle:'short'})}
 function toggleSearch(){const e=$('searchPanel');e.classList.toggle('open');if(e.classList.contains('open'))$('homeSearch').focus()}
 function searchServices(e){e.preventDefault();const q=$('homeSearch').value.trim();location.href='servicos.html'+(q?'?q='+encodeURIComponent(q):'')}
+
+
+const NEXASERV_TRANSLATIONS = {"Definições": {"en": "Settings", "es": "Configuración", "fr": "Paramètres"}, "Início": {"en": "Home", "es": "Inicio", "fr": "Accueil"}, "Guardados": {"en": "Saved", "es": "Guardados", "fr": "Enregistrés"}, "Notificações": {"en": "Notifications", "es": "Notificaciones", "fr": "Notifications"}, "Sobre nós": {"en": "About us", "es": "Sobre nosotros", "fr": "À propos"}, "Pesquisar": {"en": "Search", "es": "Buscar", "fr": "Rechercher"}, "Pesquisar profissionais ou serviços...": {"en": "Search professionals or services...", "es": "Buscar profesionales o servicios...", "fr": "Rechercher des professionnels ou des services..."}, "Comunidade NexaServ": {"en": "NexaServ Community", "es": "Comunidad NexaServ", "fr": "Communauté NexaServ"}, "Trabalhos, ideias e projetos num só lugar.": {"en": "Work, ideas and projects in one place.", "es": "Trabajos, ideas y proyectos en un solo lugar.", "fr": "Travaux, idées et projets au même endroit."}, "Descubra o que os profissionais estão a realizar, partilhe os seus trabalhos e acompanhe novas oportunidades.": {"en": "Discover what professionals are doing, share your work and follow new opportunities.", "es": "Descubre lo que hacen los profesionales, comparte tus trabajos y sigue nuevas oportunidades.", "fr": "Découvrez le travail des professionnels, partagez vos réalisations et suivez les nouvelles opportunités."}, "Partilhar uma publicação": {"en": "Share a post", "es": "Compartir una publicación", "fr": "Partager une publication"}, "Partilhe um trabalho ou projeto com a comunidade.": {"en": "Share a job or project with the community.", "es": "Comparte un trabajo o proyecto con la comunidad.", "fr": "Partagez un travail ou un projet avec la communauté."}, "O que está a construir ou que trabalho gostaria de mostrar?": {"en": "What are you working on or what would you like to showcase?", "es": "¿En qué estás trabajando o qué te gustaría mostrar?", "fr": "Sur quoi travaillez-vous ou que souhaitez-vous présenter ?"}, "＋ Adicionar fotos ou vídeos": {"en": "＋ Add photos or videos", "es": "＋ Añadir fotos o vídeos", "fr": "＋ Ajouter des photos ou vidéos"}, "Publicar": {"en": "Publish", "es": "Publicar", "fr": "Publier"}, "Pode adicionar fotos e vídeos à publicação.": {"en": "You can add photos and videos to your post.", "es": "Puedes añadir fotos y vídeos a la publicación.", "fr": "Vous pouvez ajouter des photos et des vidéos à la publication."}, "É necessário ter um perfil profissional para publicar e comentar.": {"en": "A professional profile is required to post and comment.", "es": "Se necesita un perfil profesional para publicar y comentar.", "fr": "Un profil professionnel est nécessaire pour publier et commenter."}, "Publicações recentes": {"en": "Recent posts", "es": "Publicaciones recientes", "fr": "Publications récentes"}, "A carregar publicações...": {"en": "Loading posts...", "es": "Cargando publicaciones...", "fr": "Chargement des publications..."}, "Sobre o NexaServ": {"en": "About NexaServ", "es": "Sobre NexaServ", "fr": "À propos de NexaServ"}, "Voltar ao mural": {"en": "Back to feed", "es": "Volver al muro", "fr": "Retour au fil"}, "A carregar notificações...": {"en": "Loading notifications...", "es": "Cargando notificaciones...", "fr": "Chargement des notifications..."}, "Conta e segurança": {"en": "Account and security", "es": "Cuenta y seguridad", "fr": "Compte et sécurité"}, "Dados da conta": {"en": "Account details", "es": "Datos de la cuenta", "fr": "Données du compte"}, "Consultar e atualizar os dados da tua conta.": {"en": "View and update your account details.", "es": "Consulta y actualiza los datos de tu cuenta.", "fr": "Consultez et mettez à jour les informations de votre compte."}, "Abrir conta": {"en": "Open account", "es": "Abrir cuenta", "fr": "Ouvrir le compte"}, "Terminar sessão": {"en": "Sign out", "es": "Cerrar sesión", "fr": "Se déconnecter"}, "Sair da tua conta neste dispositivo.": {"en": "Sign out on this device.", "es": "Salir de tu cuenta en este dispositivo.", "fr": "Se déconnecter sur cet appareil."}, "Sair": {"en": "Sign out", "es": "Salir", "fr": "Quitter"}, "Mostrar avisos no mural": {"en": "Show feed alerts", "es": "Mostrar avisos en el muro", "fr": "Afficher les alertes du fil"}, "Controla os avisos apresentados nesta sessão.": {"en": "Controls alerts shown during this session.", "es": "Controla los avisos que aparecen en esta sesión.", "fr": "Contrôle les alertes affichées pendant cette session."}, "Privacidade": {"en": "Privacy", "es": "Privacidad", "fr": "Confidentialité"}, "Visibilidade do perfil": {"en": "Profile visibility", "es": "Visibilidad del perfil", "fr": "Visibilité du profil"}, "Os perfis profissionais publicados podem ser encontrados no NexaServ.": {"en": "Published professional profiles can be found on NexaServ.", "es": "Los perfiles profesionales publicados se pueden encontrar en NexaServ.", "fr": "Les profils professionnels publiés peuvent être trouvés sur NexaServ."}, "Ver perfil": {"en": "View profile", "es": "Ver perfil", "fr": "Voir le profil"}, "Aparência": {"en": "Appearance", "es": "Apariencia", "fr": "Apparence"}, "Tema escuro": {"en": "Dark theme", "es": "Tema oscuro", "fr": "Thème sombre"}, "Aplicar um tema mais escuro à plataforma.": {"en": "Use a darker theme across the platform.", "es": "Aplicar un tema más oscuro a la plataforma.", "fr": "Appliquer un thème plus sombre à la plateforme."}, "Idioma": {"en": "Language", "es": "Idioma", "fr": "Langue"}, "Idioma da plataforma": {"en": "Platform language", "es": "Idioma de la plataforma", "fr": "Langue de la plateforme"}, "Escolhe o idioma preferido para a interface.": {"en": "Choose your preferred interface language.", "es": "Elige el idioma preferido para la interfaz.", "fr": "Choisissez la langue de l’interface."}, "A preferência fica guardada neste dispositivo. A tradução completa das restantes páginas será feita por etapas.": {"en": "Your preference is saved on this device. Other pages will be translated as they are updated.", "es": "Tu preferencia se guarda en este dispositivo. Las demás páginas se traducirán por etapas.", "fr": "Votre préférence est enregistrée sur cet appareil. Les autres pages seront traduites progressivement."}, "Versão inicial": {"en": "Initial version", "es": "Versión inicial", "fr": "Version initiale"}, "A minha conta": {"en": "My account", "es": "Mi cuenta", "fr": "Mon compte"}, "Perfil profissional": {"en": "Professional profile", "es": "Perfil profesional", "fr": "Profil professionnel"}, "Guardar": {"en": "Save", "es": "Guardar", "fr": "Enregistrer"}, "Guardado": {"en": "Saved", "es": "Guardado", "fr": "Enregistré"}, "Gostar": {"en": "Like", "es": "Me gusta", "fr": "J’aime"}, "Gostei": {"en": "Liked", "es": "Te gusta", "fr": "Aimé"}, "Comentários": {"en": "Comments", "es": "Comentarios", "fr": "Commentaires"}, "Enviar": {"en": "Send", "es": "Enviar", "fr": "Envoyer"}, "Escreva um comentário...": {"en": "Write a comment...", "es": "Escribe un comentario...", "fr": "Écrire un commentaire..."}, "Ainda não há comentários.": {"en": "No comments yet.", "es": "Aún no hay comentarios.", "fr": "Aucun commentaire pour le moment."}, "A carregar...": {"en": "Loading...", "es": "Cargando...", "fr": "Chargement..."}, "Ainda não há publicações.": {"en": "No posts yet.", "es": "Aún no hay publicaciones.", "fr": "Aucune publication pour le moment."}, "Seja o primeiro a partilhar um trabalho ou projeto.": {"en": "Be the first to share a job or project.", "es": "Sé el primero en compartir un trabajo o proyecto.", "fr": "Soyez le premier à partager un travail ou un projet."}, "Não foi possível carregar o mural.": {"en": "Could not load the feed.", "es": "No se pudo cargar el muro.", "fr": "Impossible de charger le fil."}, "Não foi possível carregar comentários.": {"en": "Could not load comments.", "es": "No se pudieron cargar los comentarios.", "fr": "Impossible de charger les commentaires."}, "Não foi possível carregar notificações.": {"en": "Could not load notifications.", "es": "No se pudieron cargar las notificaciones.", "fr": "Impossible de charger les notifications."}, "Não tens notificações por enquanto.": {"en": "You have no notifications yet.", "es": "Todavía no tienes notificaciones.", "fr": "Vous n’avez pas encore de notifications."}, "Conteúdo retirado dos Guardados.": {"en": "Content removed from Saved.", "es": "Contenido eliminado de Guardados.", "fr": "Contenu retiré des éléments enregistrés."}, "Conteúdo guardado com sucesso.": {"en": "Content saved successfully.", "es": "Contenido guardado correctamente.", "fr": "Contenu enregistré avec succès."}, "Comentário publicado.": {"en": "Comment posted.", "es": "Comentario publicado.", "fr": "Commentaire publié."}, "Escreva algo ou escolha uma foto/vídeo.": {"en": "Write something or choose a photo/video.", "es": "Escribe algo o elige una foto o vídeo.", "fr": "Écrivez quelque chose ou choisissez une photo/vidéo."}, "Crie primeiro o seu perfil profissional para publicar.": {"en": "Create your professional profile before posting.", "es": "Crea primero tu perfil profesional para publicar.", "fr": "Créez d’abord votre profil professionnel pour publier."}, "A publicar...": {"en": "Publishing...", "es": "Publicando...", "fr": "Publication..."}, "Publicação partilhada com sucesso.": {"en": "Post shared successfully.", "es": "Publicación compartida correctamente.", "fr": "Publication partagée avec succès."}, "Não foi possível iniciar o mural.": {"en": "Could not start the feed.", "es": "No se pudo iniciar el muro.", "fr": "Impossible de démarrer le fil."}, "Conta sem perfil profissional": {"en": "Account without a professional profile", "es": "Cuenta sin perfil profesional", "fr": "Compte sans profil professionnel"}, "Nova notificação": {"en": "New notification", "es": "Nueva notificación", "fr": "Nouvelle notification"}, "Tens uma nova notificação.": {"en": "You have a new notification.", "es": "Tienes una nueva notificación.", "fr": "Vous avez une nouvelle notification."}, "Encontre. Partilhe. Evolua.": {"en": "Find. Share. Grow.", "es": "Encuentra. Comparte. Evoluciona.", "fr": "Trouvez. Partagez. Évoluez."}};
+
+const translationOriginalText=new WeakMap(),translationOriginalAttrs=new WeakMap();
+function translateText(value){
+ const lang=localStorage.getItem('nexaserv_language')||'pt';
+ return NEXASERV_TRANSLATIONS[value]?.[lang] || value;
+}
+function translatePage(root=document.body){
+ if(!root)return;
+ const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+ const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
+ nodes.forEach(node=>{
+  if(!translationOriginalText.has(node))translationOriginalText.set(node,node.nodeValue);
+  const original=translationOriginalText.get(node),trimmed=original.trim();
+  if(trimmed){
+   const translated=translateText(trimmed);
+   const lead=original.match(/^\\s*/)?.[0]||'',tail=original.match(/\\s*$/)?.[0]||'';
+   node.nodeValue=lead+translated+tail;
+  }
+ });
+ const elements=[];
+ if(root.nodeType===Node.ELEMENT_NODE && root.matches?.('[placeholder],[title],[aria-label]'))elements.push(root);
+ root.querySelectorAll?.('[placeholder],[title],[aria-label]').forEach(el=>elements.push(el));
+ elements.forEach(el=>{
+  if(!translationOriginalAttrs.has(el))translationOriginalAttrs.set(el,{});
+  const originals=translationOriginalAttrs.get(el);
+  ['placeholder','title','aria-label'].forEach(a=>{
+   const current=el.getAttribute(a);
+   if(current!==null){
+    if(!(a in originals))originals[a]=current;
+    el.setAttribute(a,translateText(originals[a]));
+   }
+  });
+ });
+}
 
 function openSettings(){
  const overlay=$('settingsOverlay');if(!overlay)return;
@@ -204,9 +241,10 @@ function saveSetting(key,value){localStorage.setItem(key,String(value))}
 function setLanguage(lang){
  const supported=['pt','en','es','fr'];if(!supported.includes(lang))lang='pt';
  localStorage.setItem('nexaserv_language',lang);
- document.documentElement.lang=lang;
+ translatePage();
  const names={pt:'Português',en:'English',es:'Español',fr:'Français'};
- showNotice('Idioma selecionado: '+names[lang]+'. A tradução das páginas será aplicada por etapas.');
+ const message={pt:'Idioma selecionado: ',en:'Language selected: ',es:'Idioma seleccionado: ',fr:'Langue sélectionnée : '};
+ showNotice(message[lang]+names[lang]+'.');
 }
 function goHome(){location.href='index.html'}function goAbout(){$('sobre').scrollIntoView({behavior:'smooth'})}
 
@@ -386,5 +424,8 @@ async function init(){
 $('year').textContent=new Date().getFullYear();
 if(localStorage.getItem('nexaserv_theme')==='dark')document.body.classList.add('dark-mode');
 const preferredLanguage=localStorage.getItem('nexaserv_language')||'pt';document.documentElement.lang=preferredLanguage;
+translatePage();
+const translationObserver=new MutationObserver(m=>m.forEach(x=>x.addedNodes.forEach(n=>{if(n.nodeType===Node.ELEMENT_NODE)translatePage(n);else if(n.nodeType===Node.TEXT_NODE){const t=n.nodeValue.trim();if(t)n.nodeValue=n.nodeValue.replace(t,translateText(t));}})));
+translationObserver.observe(document.body,{childList:true,subtree:true});
 init();
 </script></body></html>
