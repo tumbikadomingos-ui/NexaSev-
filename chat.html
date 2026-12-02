@@ -2,404 +2,72 @@
 <html lang="pt">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>NexaServ — Mensagens</title>
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>NexaServ — Contactos</title>
 <style>
-:root{--navy:#102b4e;--teal:#0b938d;--bg:#f3f6fa;--line:#e4eaf1;--muted:#718096;--white:#fff}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);font-family:Arial,Helvetica,sans-serif;color:#17283e}
+:root{--navy:#102b4e;--green:#16803a;--bg:#f3f6fa;--line:#e4eaf1;--muted:#718096}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,Helvetica,sans-serif;color:#17283e}
 header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
-.top{max-width:1100px;margin:auto;padding:15px 18px;display:flex;align-items:center;justify-content:space-between}
-.brand{font-size:23px;font-weight:800;color:var(--navy)}.brand span{color:var(--teal)}
-.top button,.back{border:1px solid var(--line);background:#fff;border-radius:9px;padding:10px 13px;font-weight:700;color:var(--navy);cursor:pointer}
-main{max-width:1100px;margin:24px auto;padding:0 16px}
-.heading{margin:0 0 16px}.heading h1{margin:0 0 5px;font-size:26px}.heading p{margin:0;color:var(--muted);font-size:14px}
-.layout{display:grid;grid-template-columns:340px minmax(0,1fr);height:min(690px,calc(100vh - 160px));min-height:480px;background:#fff;border:1px solid var(--line);border-radius:17px;overflow:hidden;box-shadow:0 8px 28px #152b4509}
-.sidebar{border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
-.side-title{padding:18px 17px;border-bottom:1px solid var(--line);font-weight:800;font-size:17px}
-.list{overflow:auto;flex:1}
-.conversation{width:100%;border:0;border-bottom:1px solid #edf0f4;background:#fff;text-align:left;padding:15px 16px;display:flex;gap:11px;align-items:center;cursor:pointer}
-.conversation:hover,.conversation.active{background:#f0f8f8}
-.avatar{width:43px;height:43px;flex:0 0 43px;border-radius:50%;background:#e5f1f1;color:var(--teal);display:grid;place-items:center;font-weight:800;font-size:18px}
-.details{min-width:0;flex:1}.person{font-weight:800;font-size:14px;margin-bottom:5px}.preview{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.chat{display:flex;flex-direction:column;min-width:0;min-height:0}
-.chat-head{padding:15px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:11px;min-height:72px}
-.chat-head strong{font-size:15px}.chat-head small{display:block;color:var(--muted);margin-top:4px}
-.messages{flex:1;overflow:auto;padding:20px;display:flex;flex-direction:column;gap:11px;background:#f8fafc}
-.bubble{max-width:min(78%,520px);padding:11px 13px;border-radius:14px;background:#fff;border:1px solid var(--line);align-self:flex-start;overflow-wrap:anywhere;line-height:1.45;font-size:14px}
-.bubble.mine{align-self:flex-end;background:#e4f5f2;border-color:#c9e9e3}
-.time{font-size:10px;color:var(--muted);display:block;text-align:right;margin-top:5px}
-.composer{display:flex;gap:9px;padding:13px;border-top:1px solid var(--line);background:#fff}
-.composer textarea{resize:none;flex:1;min-height:44px;max-height:110px;border:1px solid #d8e1e9;border-radius:10px;padding:12px;font:14px Arial;outline:none}
-.composer textarea:focus{border-color:var(--teal)}
-.send{border:0;background:var(--teal);color:white;font-weight:800;border-radius:10px;padding:0 19px;cursor:pointer}
-.send:disabled{opacity:.5;cursor:not-allowed}
-.empty{margin:auto;text-align:center;color:var(--muted);padding:25px;line-height:1.6}
-.empty b{display:block;color:var(--navy);font-size:17px;margin-bottom:7px}
-.status{padding:10px 15px;color:#53677d;font-size:13px;background:#fff;border-bottom:1px solid var(--line)}
-.hidden{display:none!important}
-@media(max-width:700px){
- main{margin:12px auto;padding:0 9px}.heading{padding:0 5px}.heading h1{font-size:23px}
- .layout{display:block;height:calc(100vh - 145px);min-height:460px;position:relative;border-radius:13px}
- .sidebar{height:100%;border:0}.chat{display:none;height:100%;position:absolute;inset:0;background:#fff}
- .layout.chat-open .sidebar{display:none}.layout.chat-open .chat{display:flex}
- .chat-head{padding:11px}.mobile-back{display:block!important;margin-right:2px}
- .messages{padding:14px}.bubble{max-width:88%}
-}
-.mobile-back{display:none;border:0;background:transparent;color:var(--navy);font-size:22px;padding:4px;cursor:pointer}
+.top{max-width:900px;margin:auto;padding:15px 18px;display:flex;align-items:center;justify-content:space-between}
+.brand{font-size:23px;font-weight:800;color:var(--navy)}.brand span{color:#0b938d}
+button,.btn{border:1px solid var(--line);background:#fff;border-radius:9px;padding:10px 13px;font-weight:700;color:var(--navy);cursor:pointer;text-decoration:none;display:inline-block}
+main{max-width:900px;margin:25px auto;padding:0 16px}.heading{margin-bottom:18px}
+.heading h1{margin:0 0 6px;font-size:26px}.heading p{margin:0;color:var(--muted);font-size:14px}
+.status{padding:12px 15px;color:#53677d;font-size:13px;background:#fff;border:1px solid var(--line);border-radius:10px;margin-bottom:14px}
+.list{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.contact{display:flex;align-items:center;gap:13px;padding:15px;border-bottom:1px solid #edf0f4}
+.contact:last-child{border-bottom:0}.avatar{width:54px;height:54px;flex:0 0 54px;border-radius:50%;object-fit:cover;background:#e5edf2}
+.info{flex:1;min-width:0}.name{font-weight:800;margin-bottom:5px}.meta{font-size:13px;color:var(--muted);line-height:1.45}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.wa{background:var(--green);color:#fff;border-color:var(--green)}
+.empty{text-align:center;color:var(--muted);padding:35px 20px;line-height:1.6}.empty b{display:block;color:var(--navy);font-size:17px;margin-bottom:7px}
+@media(max-width:560px){main{margin:16px auto;padding:0 10px}.contact{align-items:flex-start}.actions{margin-top:9px}.actions .btn{font-size:12px;padding:9px}}
 </style>
 </head>
 <body>
-<header><div class="top"><div class="brand">Nexa<span>Serv</span></div><button type="button" onclick="location.href='index.html'">Página inicial</button></div></header>
+<header><div class="top"><div class="brand">Nexa<span>Serv</span></div><button onclick="location.href='index.html'">Página inicial</button></div></header>
 <main>
-<div class="heading"><h1>Mensagens</h1><p>Converse diretamente com clientes e profissionais.</p></div>
-<div id="status" class="status">A verificar a sua sessão...</div>
-<section class="layout" id="layout">
-<aside class="sidebar">
-<div class="side-title">Conversas</div>
-<div class="list" id="conversationList"><div class="empty">A carregar conversas...</div></div>
-</aside>
-<section class="chat" id="chatPanel">
-<div class="chat-head">
-<button class="mobile-back" type="button" onclick="backToList()" aria-label="Voltar">‹</button>
-<div class="avatar" id="chatAvatar">N</div>
-<div><strong id="chatName">NexaServ</strong><small id="chatSub">As suas mensagens privadas</small></div>
-</div>
-<div class="messages" id="messages"><div class="empty"><b>Bem-vindo ao chat NexaServ</b>Selecione uma conversa para ver as mensagens.</div></div>
-<form class="composer" id="messageForm">
-<textarea id="messageInput" placeholder="Escreva uma mensagem..." maxlength="3000" disabled></textarea>
-<button class="send" id="sendButton" type="submit" disabled>Enviar</button>
-</form>
-</section>
-</section>
+ <div class="heading"><h1>Contactos guardados</h1><p>Profissionais que já contactou pelo WhatsApp.</p></div>
+ <div id="status" class="status">A verificar a sua sessão...</div>
+ <section id="list" class="list"><div class="empty">A carregar contactos...</div></section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPABASE_URL='https://zfwrojqzoitebaytvvxa.supabase.co';
-const SUPABASE_KEY='sb_publishable_7-CKacj6-07FxsnDRJSUPQ_-hvijNYm';
+const SUPABASE_KEY='sb_publishable_7-CKacj6-07FxsnDRJSQ_-hvijNYm';
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-
-let currentUser=null;
-let activeConversation=null;
-let realtimeChannel=null;
-let listChannel=null;
-let conversations=[];
-let busy=false;
-
 const $=id=>document.getElementById(id);
-
-function esc(value){
-  return String(value??'').replace(/[&<>"']/g,c=>({
-    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
-  }[c]));
-}
-function setStatus(text){$('status').textContent=text;}
-function backToList(){$('layout').classList.remove('chat-open');}
-function openChatLayout(){$('layout').classList.add('chat-open');}
-function initials(name){return (String(name||'N').trim().charAt(0)||'N').toUpperCase();}
-function timeLabel(value){
-  if(!value)return '';
-  const d=new Date(value);
-  return d.toLocaleString('pt-AO',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'});
-}
-function showLoginMessage(){
-  $('conversationList').innerHTML=
-    '<div class="empty"><b>É necessário iniciar sessão</b>Entre na sua conta para utilizar o chat.<br><br>'+
-    '<button class="back" onclick="location.href=\'contratador.html\'">Entrar como cliente</button><br><br>'+
-    '<button class="back" onclick="location.href=\'conta.html\'">Entrar como profissional</button></div>';
-}
-function otherUserId(c){
-  return c.customer_id===currentUser.id ? c.provider_id : c.customer_id;
-}
-function isMyConversation(c){
-  return c.customer_id===currentUser.id || c.provider_id===currentUser.id;
-}
-
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function phoneLink(v){const n=String(v||'').replace(/\D/g,'').replace(/^244/,'');return n?'https://wa.me/244'+n:'';}
 async function init(){
-  const {data:{session},error}=await db.auth.getSession();
-  if(error || !session){
-    setStatus('Inicie sessão para aceder às suas mensagens.');
-    showLoginMessage();
-    return;
-  }
-  currentUser=session.user;
-  setStatus('Sessão ativa. As suas conversas privadas aparecem abaixo.');
-  await loadConversations();
-
-  // Mantém a lista atualizada quando uma nova conversa ou mensagem é criada.
-  if(listChannel) await db.removeChannel(listChannel);
-  listChannel=db.channel('conversation-list-'+currentUser.id)
-    .on('postgres_changes',{event:'*',schema:'public',table:'conversations'},async payload=>{
-      const row=payload.new||payload.old;
-      if(row && (row.customer_id===currentUser.id || row.provider_id===currentUser.id)){
-        await loadConversations();
-      }
-    })
-    .on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},async payload=>{
-      const row=payload.new;
-      if(row && activeConversation===row.conversation_id){
-        await loadMessages();
-      }
-      await loadConversations();
-    })
-    .subscribe();
-
-  // Compatibilidade com links existentes: ?provider=ID (cliente inicia).
-  // Novo formato para prestador iniciar: ?customer=ID.
-  const params=new URLSearchParams(location.search);
-  const providerId=params.get('provider');
-  const customerId=params.get('customer');
-  if(providerId) await openOrCreateConversation(providerId,'customer');
-  else if(customerId) await openOrCreateConversation(customerId,'provider');
+ const {data:{session},error}=await db.auth.getSession();
+ if(error||!session){$('status').textContent='Inicie sessão para consultar os profissionais guardados.';$('list').innerHTML='<div class="empty"><b>É necessário iniciar sessão</b>Entre na sua conta para ver os contactos guardados.</div>';return;}
+ $('status').textContent='Os profissionais que contactar pelo WhatsApp aparecerão aqui.';
+ const {data:links,error:loadError}=await db.from('whatsapp_contacts').select('provider_record_id,created_at').eq('user_id',session.user.id).order('created_at',{ascending:false});
+ if(loadError){$('list').innerHTML='<div class="empty"><b>Não foi possível carregar os contactos</b>'+esc(loadError.message)+'</div>';return;}
+ if(!links||!links.length){$('list').innerHTML='<div class="empty"><b>Ainda não tem profissionais guardados</b>Abra um perfil e toque em WhatsApp. O profissional ficará registado aqui.</div>';return;}
+ const ids=[...new Set(links.map(x=>x.provider_record_id))];
+ const {data:providers,error:providerError}=await db.from('providers').select('id,provider_id,title,category,location,whatsapp').in('id',ids);
+ if(providerError){$('list').innerHTML='<div class="empty">Não foi possível carregar os perfis: '+esc(providerError.message)+'</div>';return;}
+ const map=new Map((providers||[]).map(p=>[p.id,p]));
+ const rows=links.map(x=>map.get(x.provider_record_id)).filter(Boolean);
+ const linkedIds=[...new Set(rows.map(p=>p.provider_id).filter(Boolean))];
+ let profileMap=new Map();
+ if(linkedIds.length){
+  const {data:profiles}=await db.from('profiles').select('id,avatar_url').in('id',linkedIds);
+  profileMap=new Map((profiles||[]).map(x=>[x.id,x.avatar_url]));
+ }
+ if(!rows.length){$('list').innerHTML='<div class="empty">Os perfis guardados já não estão disponíveis.</div>';return;}
+ $('list').innerHTML=rows.map(p=>{
+  const wa=phoneLink(p.whatsapp);
+  return `<article class="contact">
+   ${profileMap.get(p.provider_id)?`<img class="avatar" src="${esc(profileMap.get(p.provider_id))}" alt="">`:`<div class="avatar" style="display:grid;place-items:center;font-size:22px">👤</div>`}
+   <div class="info"><div class="name">${esc(p.title||'Profissional')}</div>
+   <div class="meta">${esc(p.category||'Serviços')} · ${esc(p.location||'Angola')}</div>
+   <div class="actions"><a class="btn" href="perfil_NexaServ_galeria.html?id=${encodeURIComponent(p.id)}">Ver perfil</a>
+   ${wa?`<a class="btn wa" href="${esc(wa)}" target="_blank" rel="noopener">Abrir WhatsApp</a>`:''}</div></div>
+  </article>`;
+ }).join('');
 }
-
-async function loadConversations(){
-  if(!currentUser)return;
-  const {data,error}=await db.from('conversations')
-    .select('id,customer_id,provider_id,created_at,last_message_at')
-    .or('customer_id.eq.'+currentUser.id+',provider_id.eq.'+currentUser.id);
-
-  if(error){
-    $('conversationList').innerHTML='<div class="empty">Não foi possível carregar as conversas. '+esc(error.message)+'</div>';
-    return;
-  }
-
-  const rows=data||[];
-  if(!rows.length){
-    conversations=[];
-    $('conversationList').innerHTML='<div class="empty"><b>Ainda não tem conversas</b>Quando iniciar uma conversa com um profissional ou cliente, ela aparecerá aqui.</div>';
-    return;
-  }
-
-  const otherIds=[...new Set(rows.map(otherUserId).filter(Boolean))];
-  const [{data:providerRows,error:providerError},{data:profileRows,error:profileError}]=await Promise.all([
-    db.from('providers').select('provider_id,title,category').in('provider_id',otherIds),
-    db.from('profiles').select('id,name').in('id',otherIds)
-  ]);
-
-  if(providerError) console.warn('Não foi possível consultar prestadores:',providerError.message);
-  if(profileError) console.warn('Não foi possível consultar perfis:',profileError.message);
-
-  const providerMap=new Map((providerRows||[]).map(p=>[p.provider_id,p]));
-  const profileMap=new Map((profileRows||[]).map(p=>[p.id,p]));
-
-  const enriched=await Promise.all(rows.map(async c=>{
-    const other=otherUserId(c);
-    const provider=providerMap.get(other);
-    const profile=profileMap.get(other);
-    const {data:latest}=await db.from('messages')
-      .select('content,created_at')
-      .eq('conversation_id',c.id)
-      .order('created_at',{ascending:false})
-      .limit(1)
-      .maybeSingle();
-
-    return {
-      ...c,
-      other,
-      name:provider?.title || profile?.name || 'Utilizador NexaServ',
-      latest,
-      isOtherProvider:!!provider
-    };
-  }));
-
-  enriched.sort((a,b)=>
-    new Date(b.latest?.created_at||b.last_message_at||b.created_at) -
-    new Date(a.latest?.created_at||a.last_message_at||a.created_at)
-  );
-  conversations=enriched;
-
-  $('conversationList').innerHTML=conversations.map(c=>
-    `<button class="conversation ${activeConversation===c.id?'active':''}" data-conversation="${esc(c.id)}">
-      <span class="avatar">${esc(initials(c.name))}</span>
-      <span class="details">
-        <span class="person">${esc(c.name)}</span>
-        <span class="preview">${esc(c.latest?.content||'Conversa iniciada')}</span>
-      </span>
-    </button>`
-  ).join('');
-}
-
-$('conversationList').addEventListener('click',e=>{
-  const b=e.target.closest('[data-conversation]');
-  if(!b)return;
-  selectConversation(b.dataset.conversation);
-});
-
-async function selectConversation(id){
-  const c=conversations.find(x=>x.id===id);
-  if(!c || !isMyConversation(c))return;
-
-  activeConversation=id;
-  $('chatName').textContent=c.name;
-  $('chatSub').textContent=c.isOtherProvider?'Profissional no NexaServ':'Cliente no NexaServ';
-  $('chatAvatar').textContent=initials(c.name);
-  $('messageInput').disabled=false;
-  $('sendButton').disabled=false;
-  openChatLayout();
-
-  await loadMessages();
-
-  if(realtimeChannel)await db.removeChannel(realtimeChannel);
-  realtimeChannel=db.channel('messages-'+id)
-    .on('postgres_changes',{
-      event:'INSERT',schema:'public',table:'messages',
-      filter:'conversation_id=eq.'+id
-    },async payload=>{
-      if(payload.new?.conversation_id===activeConversation){
-        await loadMessages();
-        await loadConversations();
-      }
-    })
-    .subscribe();
-
-  await loadConversations();
-}
-
-async function loadMessages(){
-  if(!activeConversation)return;
-  const {data,error}=await db.from('messages')
-    .select('id,sender_id,content,created_at')
-    .eq('conversation_id',activeConversation)
-    .order('created_at',{ascending:true});
-
-  if(error){
-    $('messages').innerHTML='<div class="empty">Não foi possível carregar as mensagens. '+esc(error.message)+'</div>';
-    return;
-  }
-  if(!data||!data.length){
-    $('messages').innerHTML='<div class="empty">Esta conversa começou agora.<br>Envie a primeira mensagem.</div>';
-    return;
-  }
-
-  $('messages').innerHTML=data.map(m=>
-    `<div class="bubble ${m.sender_id===currentUser.id?'mine':''}">${esc(m.content)}
-      <span class="time">${timeLabel(m.created_at)}</span>
-    </div>`
-  ).join('');
-  $('messages').scrollTop=$('messages').scrollHeight;
-}
-
-$('messageForm').addEventListener('submit',async e=>{
-  e.preventDefault();
-  const content=$('messageInput').value.trim();
-  if(!content||!activeConversation||!currentUser||busy)return;
-
-  const c=conversations.find(x=>x.id===activeConversation);
-  if(!c || !isMyConversation(c)){
-    setStatus('Não tem permissão para enviar mensagens nesta conversa.');
-    return;
-  }
-
-  busy=true;
-  $('sendButton').disabled=true;
-  const {error}=await db.from('messages').insert({
-    conversation_id:activeConversation,
-    sender_id:currentUser.id,
-    content
-  });
-
-  if(error){
-    alert('Não foi possível enviar a mensagem: '+error.message);
-    busy=false;
-    $('sendButton').disabled=false;
-    return;
-  }
-
-  $('messageInput').value='';
-  busy=false;
-  $('sendButton').disabled=false;
-  await loadMessages();
-  await loadConversations();
-});
-
-async function openOrCreateConversation(otherId,initiator){
-  if(!currentUser)return;
-  if(!otherId || otherId===currentUser.id){
-    setStatus('Não pode iniciar uma conversa consigo mesmo.');
-    return;
-  }
-
-  let customerId,providerId;
-
-  if(initiator==='customer'){
-    // Cliente autenticado inicia conversa com provider_id (ID da conta do prestador).
-    const {data:provider,error}=await db.from('providers')
-      .select('provider_id,title')
-      .eq('provider_id',otherId)
-      .maybeSingle();
-
-    if(error||!provider){
-      setStatus('Não foi possível encontrar um prestador associado a uma conta.');
-      return;
-    }
-    customerId=currentUser.id;
-    providerId=provider.provider_id;
-  }else{
-    // Prestador autenticado inicia conversa com ID da conta do cliente.
-    const {data:provider,error}=await db.from('providers')
-      .select('provider_id,title')
-      .eq('provider_id',currentUser.id)
-      .maybeSingle();
-
-    if(error||!provider){
-      setStatus('Esta conta não está associada a um perfil profissional.');
-      return;
-    }
-    const {data:customer, error:customerError}=await db.from('profiles')
-      .select('id')
-      .eq('id',otherId)
-      .maybeSingle();
-
-    if(customerError||!customer){
-      setStatus('Não foi possível encontrar esta conta de cliente.');
-      return;
-    }
-    customerId=customer.id;
-    providerId=currentUser.id;
-  }
-
-  let {data:existing,error:findError}=await db.from('conversations')
-    .select('id')
-    .eq('customer_id',customerId)
-    .eq('provider_id',providerId)
-    .maybeSingle();
-
-  if(findError){
-    setStatus('Não foi possível verificar se a conversa já existe: '+findError.message);
-    return;
-  }
-
-  let conversationId=existing?.id;
-  if(!conversationId){
-    const {data:created,error:createError}=await db.from('conversations')
-      .insert({customer_id:customerId,provider_id:providerId})
-      .select('id')
-      .single();
-
-    if(createError){
-      // Se duas tentativas simultâneas criarem a conversa, tenta recuperar a existente.
-      const {data:retry}=await db.from('conversations')
-        .select('id')
-        .eq('customer_id',customerId)
-        .eq('provider_id',providerId)
-        .maybeSingle();
-
-      if(!retry){
-        setStatus('Não foi possível iniciar a conversa: '+createError.message);
-        return;
-      }
-      conversationId=retry.id;
-    }else{
-      conversationId=created.id;
-    }
-  }
-
-  await loadConversations();
-  await selectConversation(conversationId);
-}
-
-window.backToList=backToList;
 init();
 </script>
 </body>
