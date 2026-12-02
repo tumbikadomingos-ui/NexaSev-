@@ -46,7 +46,7 @@ main{max-width:900px;margin:auto;padding:22px 16px 50px}
 <section class="card hero">
 <div class="avatar">👤</div><span id="cat" class="tag">Serviços</span>
 <h1 id="name">Profissional</h1><p id="loc" class="muted">📍 Angola</p><p id="views" class="muted">👁️ Perfil público</p>
-<div class="actions"><a id="wa" class="btn whatsapp" target="_blank">WhatsApp</a><button class="btn primary" onclick="shareProfile()">📤 Partilhar serviço</button></div>
+<div class="actions"><a id="wa" class="btn whatsapp" href="#" onclick="contactWhatsApp(event)">WhatsApp</a><button class="btn primary" onclick="shareProfile()">📤 Partilhar serviço</button></div>
 </section>
 <section class="card"><h2>Sobre o profissional</h2><p id="desc" class="muted" style="margin-top:10px"></p></section>
 <section class="card"><h2>Serviços</h2><div id="services" class="grid" style="margin-top:15px"></div></section>
@@ -74,6 +74,28 @@ let profile=null,galleryItems=[],galleryIndex=0;
 
 function goHome(){location.href='index.html'}
 function esc(s){return String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]))}
+
+
+async function contactWhatsApp(event){
+ event.preventDefault();
+ if(!profile)return;
+ const phone=String(profile.whatsapp||'').replace(/\D/g,'').replace(/^244/,'');
+ if(!phone){alert('Este profissional ainda não informou um número de WhatsApp.');return;}
+ const waUrl='https://wa.me/244'+phone;
+ const waWindow=window.open('about:blank','_blank');
+ try{
+  const {data:{user}}=await supabaseClient.auth.getUser();
+  if(user){
+   const {error}=await supabaseClient.from('whatsapp_contacts').upsert(
+    {user_id:user.id,provider_record_id:profile.id},
+    {onConflict:'user_id,provider_record_id'}
+   );
+   if(error)console.warn('Não foi possível guardar o contacto:',error.message);
+  }
+ }catch(error){console.warn('Erro ao guardar contacto WhatsApp:',error);}
+ if(waWindow)waWindow.location.href=waUrl;
+ else location.href=waUrl;
+}
 
 async function load(){
  if(!id){document.getElementById('loading').textContent='Perfil não encontrado.';return}
@@ -145,4 +167,4 @@ async function shareProfile(){
 load();
 </script>
 </body>
-</html>
+ </html>
