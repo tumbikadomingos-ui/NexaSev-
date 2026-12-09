@@ -8,24 +8,24 @@
 *{box-sizing:border-box;margin:0;padding:0}body{font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:#172033}a{text-decoration:none;color:inherit}
 header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}.nav{max-width:900px;margin:auto;padding:15px 20px;display:flex;justify-content:space-between;align-items:center}.logo{font-size:22px;font-weight:800}.logo span{color:var(--accent)}
 main{max-width:900px;margin:auto;padding:22px 16px 50px}.back{border:0;background:#fff;padding:11px 15px;border-radius:10px;font-weight:700;cursor:pointer;margin-bottom:18px;border:1px solid var(--line)}
-.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:24px;margin-bottom:18px;box-shadow:0 5px 20px #10182808}.hero{text-align:center}.avatar{width:100px;height:100px;border-radius:50%;margin:0 auto 15px;background:#eef2f6;display:flex;align-items:center;justify-content:center;font-size:42px}.tag{display:inline-block;background:#fff4db;color:#8a5a00;padding:6px 10px;border-radius:20px;font-size:13px;font-weight:800}.hero h1{font-size:30px;margin:10px 0}.muted{color:var(--muted);line-height:1.6}.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}.btn{border:0;padding:12px 17px;border-radius:10px;font-weight:800;cursor:pointer}.primary{background:var(--primary);color:#fff}.whatsapp{background:#16803a;color:#fff}.secondary{background:#f2f4f7}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.service{border:1px solid var(--line);border-radius:12px;padding:15px;font-weight:700}.media-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}.media-grid img,.media-grid video{width:100%;height:170px;object-fit:cover;border-radius:12px;background:#eee}.empty{text-align:center;color:var(--muted);padding:20px}.loading{text-align:center;padding:50px;color:var(--muted)}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:24px;margin-bottom:18px;box-shadow:0 5px 20px #10182808}.hero{text-align:center}.avatar{width:100px;height:100px;border-radius:50%;margin:0 auto 15px;background:#eef2f6;display:flex;align-items:center;justify-content:center;font-size:42px}.tag{display:inline-block;background:#fff4db;color:#8a5a00;padding:6px 10px;border-radius:20px;font-size:13px;font-weight:800}.hero h1{font-size:30px;margin:10px 0}.muted{color:var(--muted);line-height:1.6}.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}.btn{border:0;padding:12px 17px;border-radius:10px;font-weight:800;cursor:pointer}.primary{background:var(--primary);color:#fff}.whatsapp{background:#16803a;color:#fff}.secondary{background:#f2f4f7}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.service{border:1px solid var(--line);border-radius:12px;padding:15px;font-weight:700}.media-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}.media-grid img,.media-grid video{width:100%;height:170px;object-fit:cover;border-radius:12px;background:#eee}.empty{text-align:center;color:var(--muted);padding:20px}.loading{text-align:center;padding:50px;color:var(--muted)}.review-summary{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0 18px}.review-average{font-size:28px;font-weight:800}.stars{color:#f59e0b;letter-spacing:2px}.review-form{display:grid;gap:10px;margin:16px 0 22px}.review-form select,.review-form textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font:inherit}.review-form textarea{min-height:90px;resize:vertical}.review-item{border-top:1px solid var(--line);padding:14px 0}.review-item:first-child{border-top:0}.review-meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.review-date{font-size:12px;color:var(--muted)}.review-note{margin-top:7px;line-height:1.5;white-space:pre-wrap}.review-message{font-size:14px;color:var(--muted);margin:8px 0}
 </style></head><body>
 <header><div class="nav"><div class="logo">Nexa<span>Serv</span></div><button class="btn secondary" onclick="goHome()" data-i18n="home">Página principal</button></div></header>
 <main><button class="back" onclick="goHome()" data-i18n="back">← Voltar</button><div id="loading" class="card loading" data-i18n="loading">A carregar perfil...</div><div id="content" style="display:none">
 <section class="card hero"><div class="avatar">👤</div><span id="cat" class="tag">Serviços</span><h1 id="name">Profissional</h1><p id="loc" class="muted">📍 Angola</p><p id="views" class="muted" data-i18n="publicProfile">👁️ Perfil público</p><div class="actions"><a id="wa" class="btn whatsapp" target="_blank">WhatsApp</a><button class="btn primary" onclick="shareProfile()" data-i18n="shareService">📤 Partilhar serviço</button></div></section>
 <section class="card"><h2 data-i18n="about">Sobre o profissional</h2><p id="desc" class="muted" style="margin-top:10px"></p></section>
 <section class="card"><h2 data-i18n="services">Serviços</h2><div id="services" class="grid" style="margin-top:15px"></div></section>
-<section class="card"><h2 data-i18n="photosVideos">Fotos e vídeos</h2><div id="media" class="media-grid" style="margin-top:15px"></div></section>
+<section class="card"><h2 data-i18n="reviewsTitle">Avaliações</h2><div class="review-summary"><span id="reviewAverage" class="review-average">—</span><span><span id="reviewStars" class="stars">☆☆☆☆☆</span><br><span id="reviewCount" class="muted">0 avaliações</span></span></div><div id="reviewFormArea"></div><div id="reviewsList"></div></section><section class="card"><h2 data-i18n="photosVideos">Fotos e vídeos</h2><div id="media" class="media-grid" style="margin-top:15px"></div></section>
 </div></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
 const SUPABASE_URL='https://zfwrojqzoitebaytvvxa.supabase.co';const SUPABASE_KEY='sb_publishable_7-CKacj6-07FxsnDRJSUPQ_-hvijNYm';const supabaseClient=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const id=new URLSearchParams(location.search).get('id');let profile=null;
 
 const NS_LANG = {
- pt:{pageTitle:'NexaServ — Perfil',home:'Página principal',back:'← Voltar',loading:'A carregar perfil...',publicProfile:'👁️ Perfil público',shareService:'📤 Partilhar serviço',about:'Sobre o profissional',services:'Serviços',photosVideos:'Fotos e vídeos',notFound:'Perfil não encontrado.',loadError:'Não foi possível encontrar este perfil.',professional:'Profissional',categoryServices:'Serviços',noExtra:'Nenhum serviço adicional publicado.',noMedia:'Nenhuma mídia disponível.',noPhotos:'Nenhuma foto ou vídeo publicado.',photoAlt:'Foto do serviço',copied:'Link do perfil copiado!',shareText:'Veja o meu serviço no NexaServ: ',views:'visualizações'},
- en:{pageTitle:'NexaServ — Profile',home:'Home',back:'← Back',loading:'Loading profile...',publicProfile:'👁️ Public profile',shareService:'📤 Share service',about:'About the professional',services:'Services',photosVideos:'Photos and videos',notFound:'Profile not found.',loadError:'This profile could not be found.',professional:'Professional',categoryServices:'Services',noExtra:'No additional services published.',noMedia:'No media available.',noPhotos:'No photos or videos published.',photoAlt:'Service photo',copied:'Profile link copied!',shareText:'Check out my service on NexaServ: ',views:'views'},
- es:{pageTitle:'NexaServ — Perfil',home:'Página principal',back:'← Volver',loading:'Cargando perfil...',publicProfile:'👁️ Perfil público',shareService:'📤 Compartir servicio',about:'Sobre el profesional',services:'Servicios',photosVideos:'Fotos y vídeos',notFound:'Perfil no encontrado.',loadError:'No se pudo encontrar este perfil.',professional:'Profesional',categoryServices:'Servicios',noExtra:'No hay servicios adicionales publicados.',noMedia:'No hay archivos multimedia disponibles.',noPhotos:'No hay fotos ni vídeos publicados.',photoAlt:'Foto del servicio',copied:'¡Enlace del perfil copiado!',shareText:'Mira mi servicio en NexaServ: ',views:'visualizaciones'},
- fr:{pageTitle:'NexaServ — Profil',home:'Accueil',back:'← Retour',loading:'Chargement du profil...',publicProfile:'👁️ Profil public',shareService:'📤 Partager le service',about:'À propos du professionnel',services:'Services',photosVideos:'Photos et vidéos',notFound:'Profil introuvable.',loadError:'Impossible de trouver ce profil.',professional:'Professionnel',categoryServices:'Services',noExtra:'Aucun service supplémentaire publié.',noMedia:'Aucun média disponible.',noPhotos:'Aucune photo ou vidéo publiée.',photoAlt:'Photo du service',copied:'Lien du profil copié !',shareText:'Découvrez mon service sur NexaServ : ',views:'vues'}
+ pt:{pageTitle:'NexaServ — Perfil',home:'Página principal',back:'← Voltar',loading:'A carregar perfil...',publicProfile:'👁️ Perfil público',shareService:'📤 Partilhar serviço',about:'Sobre o profissional',services:'Serviços',photosVideos:'Fotos e vídeos',notFound:'Perfil não encontrado.',loadError:'Não foi possível encontrar este perfil.',professional:'Profissional',categoryServices:'Serviços',noExtra:'Nenhum serviço adicional publicado.',noMedia:'Nenhuma mídia disponível.',noPhotos:'Nenhuma foto ou vídeo publicado.',photoAlt:'Foto do serviço',copied:'Link do perfil copiado!',shareText:'Veja o meu serviço no NexaServ: ',views:'visualizações',reviewsTitle:'Avaliações',reviewCount:'avaliações',reviewLogin:'Entre na sua conta para avaliar este profissional.',reviewLoginButton:'Entrar',reviewRating:'A sua classificação',reviewComment:'Escreva um comentário (opcional)',reviewSubmit:'Enviar avaliação',reviewUpdate:'Atualizar avaliação',reviewSaved:'Avaliação guardada com sucesso.',reviewError:'Não foi possível guardar a avaliação. Tente novamente.',reviewEmpty:'Ainda não existem avaliações.',reviewUser:'Utilizador',reviewSelect:'Escolha uma classificação',reviewRequired:'Escolha uma classificação de 1 a 5.'},
+ en:{pageTitle:'NexaServ — Profile',home:'Home',back:'← Back',loading:'Loading profile...',publicProfile:'👁️ Public profile',shareService:'📤 Share service',about:'About the professional',services:'Services',photosVideos:'Photos and videos',notFound:'Profile not found.',loadError:'This profile could not be found.',professional:'Professional',categoryServices:'Services',noExtra:'No additional services published.',noMedia:'No media available.',noPhotos:'No photos or videos published.',photoAlt:'Service photo',copied:'Profile link copied!',shareText:'Check out my service on NexaServ: ',views:'views',reviewsTitle:'Reviews',reviewCount:'reviews',reviewLogin:'Sign in to rate this professional.',reviewLoginButton:'Sign in',reviewRating:'Your rating',reviewComment:'Write a comment (optional)',reviewSubmit:'Submit review',reviewUpdate:'Update review',reviewSaved:'Review saved successfully.',reviewError:'Could not save the review. Please try again.',reviewEmpty:'There are no reviews yet.',reviewUser:'User',reviewSelect:'Choose a rating',reviewRequired:'Choose a rating from 1 to 5.'},
+ es:{pageTitle:'NexaServ — Perfil',home:'Página principal',back:'← Volver',loading:'Cargando perfil...',publicProfile:'👁️ Perfil público',shareService:'📤 Compartir servicio',about:'Sobre el profesional',services:'Servicios',photosVideos:'Fotos y vídeos',notFound:'Perfil no encontrado.',loadError:'No se pudo encontrar este perfil.',professional:'Profesional',categoryServices:'Servicios',noExtra:'No hay servicios adicionales publicados.',noMedia:'No hay archivos multimedia disponibles.',noPhotos:'No hay fotos ni vídeos publicados.',photoAlt:'Foto del servicio',copied:'¡Enlace del perfil copiado!',shareText:'Mira mi servicio en NexaServ: ',views:'visualizaciones',reviewsTitle:'Reseñas',reviewCount:'reseñas',reviewLogin:'Inicia sesión para valorar a este profesional.',reviewLoginButton:'Iniciar sesión',reviewRating:'Tu valoración',reviewComment:'Escribe un comentario (opcional)',reviewSubmit:'Enviar reseña',reviewUpdate:'Actualizar reseña',reviewSaved:'Reseña guardada correctamente.',reviewError:'No se pudo guardar la reseña. Inténtalo de nuevo.',reviewEmpty:'Todavía no hay reseñas.',reviewUser:'Usuario',reviewSelect:'Elige una valoración',reviewRequired:'Elige una valoración del 1 al 5.'},
+ fr:{pageTitle:'NexaServ — Profil',home:'Accueil',back:'← Retour',loading:'Chargement du profil...',publicProfile:'👁️ Profil public',shareService:'📤 Partager le service',about:'À propos du professionnel',services:'Services',photosVideos:'Photos et vidéos',notFound:'Profil introuvable.',loadError:'Impossible de trouver ce profil.',professional:'Professionnel',categoryServices:'Services',noExtra:'Aucun service supplémentaire publié.',noMedia:'Aucun média disponible.',noPhotos:'Aucune photo ou vidéo publiée.',photoAlt:'Photo du service',copied:'Lien du profil copié !',shareText:'Découvrez mon service sur NexaServ : ',views:'vues',reviewsTitle:'Avis',reviewCount:'avis',reviewLogin:'Connectez-vous pour évaluer ce professionnel.',reviewLoginButton:'Se connecter',reviewRating:'Votre note',reviewComment:'Écrivez un commentaire (facultatif)',reviewSubmit:'Envoyer l’avis',reviewUpdate:'Modifier l’avis',reviewSaved:'Avis enregistré avec succès.',reviewError:'Impossible d’enregistrer l’avis. Réessayez.',reviewEmpty:'Aucun avis pour le moment.',reviewUser:'Utilisateur',reviewSelect:'Choisissez une note',reviewRequired:'Choisissez une note de 1 à 5.'}
 };
 const NS_LANGUAGE=(localStorage.getItem('nexaserv_language')||'pt').toLowerCase();
 const NS_T=NS_LANG[NS_LANGUAGE]||NS_LANG.pt;
@@ -51,10 +51,74 @@ async function load(){if(!id){document.getElementById('loading').textContent=nsT
  document.getElementById('name').textContent=data.title||nsText('professional');document.getElementById('cat').textContent=data.category||nsText('categoryServices');document.getElementById('loc').textContent='📍 '+(data.location||'Angola');document.getElementById('desc').textContent=data.description||'Este profissional ainda não adicionou uma descrição.';
  const phone=String(data.whatsapp||'').replace(/\D/g,'').replace(/^244/,'');document.getElementById('wa').href='https://wa.me/244'+phone;
  document.getElementById('loading').style.display='none';document.getElementById('content').style.display='block';
- await loadServices();await loadMedia();
+ await loadServices();await loadReviews();await loadMedia();
 }
 async function loadServices(){const box=document.getElementById('services');const {data}=await supabaseClient.from('services').select('id,title,description').eq('provider_id',profile.provider_id).order('created_at',{ascending:false});if(!data||!data.length){box.innerHTML=nsEmpty('noExtra');return}box.innerHTML=data.map(x=>`<div class="service"><div>${esc(x.title)}</div>${x.description?`<div class="muted" style="font-weight:400;margin-top:5px">${esc(x.description)}</div>`:''}</div>`).join('')}
 async function loadMedia(){const box=document.getElementById('media');if(!profile.provider_id){box.innerHTML=nsEmpty('noMedia');return}const {data,error}=await supabaseClient.storage.from('provider-media').list(profile.provider_id,{limit:1000,sortBy:{column:'name',order:'asc'}});if(error||!data||!data.length){box.innerHTML=nsEmpty('noPhotos');return}box.innerHTML='';data.forEach(f=>{const url=supabaseClient.storage.from('provider-media').getPublicUrl(profile.provider_id+'/'+f.name).data.publicUrl;const ext=(f.name.split('.').pop()||'').toLowerCase();if(['mp4','webm','mov','m4v'].includes(ext)){box.insertAdjacentHTML('beforeend',`<video controls preload="metadata" src="${url}"></video>`)}else{box.insertAdjacentHTML('beforeend',`<img src="${url}" alt="Service media">`)}})}
+
+async function loadReviews(){
+ const formArea=document.getElementById('reviewFormArea');
+ const list=document.getElementById('reviewsList');
+ const average=document.getElementById('reviewAverage');
+ const stars=document.getElementById('reviewStars');
+ const count=document.getElementById('reviewCount');
+ const {data:reviews,error}=await supabaseClient.from('provider_reviews')
+  .select('id,reviewer_id,rating,comment,created_at')
+  .eq('provider_record_id',profile.id).order('created_at',{ascending:false});
+ if(error){list.innerHTML='<div class="review-message">'+esc(nsText('reviewError'))+'</div>';return}
+ const rows=reviews||[];
+ const total=rows.length;
+ const avg=total?rows.reduce((sum,r)=>sum+Number(r.rating||0),0)/total:0;
+ average.textContent=total?avg.toFixed(1):'—';
+ stars.textContent='★'.repeat(Math.round(avg))+'☆'.repeat(5-Math.round(avg));
+ count.textContent=total+' '+nsText('reviewCount');
+ list.innerHTML=total?rows.map(r=>{
+  const date=r.created_at?new Date(r.created_at).toLocaleDateString(): '';
+  return `<article class="review-item"><div class="review-meta"><strong>${esc(nsText('reviewUser'))}</strong><span class="stars">${'★'.repeat(Number(r.rating))}${'☆'.repeat(5-Number(r.rating))}</span></div>${r.comment?`<p class="review-note">${esc(r.comment)}</p>`:''}<div class="review-date">${esc(date)}</div></article>`;
+ }).join(''):'<div class="empty">'+esc(nsText('reviewEmpty'))+'</div>';
+
+ const {data:authData}=await supabaseClient.auth.getUser();
+ const user=authData?.user;
+ if(!user){
+  formArea.innerHTML=`<p class="review-message">${esc(nsText('reviewLogin'))}</p><a class="btn primary" href="conta.html">${esc(nsText('reviewLoginButton'))}</a>`;
+  return;
+ }
+ const own=rows.find(r=>r.reviewer_id===user.id);
+ formArea.innerHTML=`<form id="providerReviewForm" class="review-form">
+  <label for="reviewRating"><strong>${esc(nsText('reviewRating'))}</strong></label>
+  <select id="reviewRating" required>
+   <option value="">${esc(nsText('reviewSelect'))}</option>
+   <option value="5">5 — ★★★★★</option><option value="4">4 — ★★★★☆</option>
+   <option value="3">3 — ★★★☆☆</option><option value="2">2 — ★★☆☆☆</option><option value="1">1 — ★☆☆☆☆</option>
+  </select>
+  <textarea id="reviewComment" maxlength="1000" placeholder="${esc(nsText('reviewComment'))}"></textarea>
+  <button class="btn primary" type="submit">${esc(nsText(own?'reviewUpdate':'reviewSubmit'))}</button>
+  <p id="reviewStatus" class="review-message" aria-live="polite"></p>
+ </form>`;
+ if(own){
+  document.getElementById('reviewRating').value=String(own.rating);
+  document.getElementById('reviewComment').value=own.comment||'';
+ }
+ document.getElementById('providerReviewForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const rating=Number(document.getElementById('reviewRating').value);
+  const comment=document.getElementById('reviewComment').value.trim();
+  const status=document.getElementById('reviewStatus');
+  if(!rating){status.textContent=nsText('reviewRequired');return}
+  const payload={provider_record_id:profile.id,reviewer_id:user.id,rating,comment:comment||null};
+  let result;
+  if(own){
+   result=await supabaseClient.from('provider_reviews').update({rating,comment:comment||null})
+    .eq('id',own.id).eq('reviewer_id',user.id);
+  }else{
+   result=await supabaseClient.from('provider_reviews').insert(payload);
+  }
+  if(result.error){status.textContent=nsText('reviewError');return}
+  status.textContent=nsText('reviewSaved');
+  await loadReviews();
+ });
+}
+
 async function shareProfile(){const url=location.href;const text=nsText('shareText')+(profile?.title||nsText('professional'))+' — '+url;if(navigator.share){try{await navigator.share({title:'NexaServ',text,url})}catch(e){}}else{await navigator.clipboard?.writeText(text);alert(nsText('copied'))}}
 load();
 </script></body></html>
