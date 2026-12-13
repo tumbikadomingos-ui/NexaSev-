@@ -229,7 +229,7 @@ function escapeHtml(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','
 function avatarHtml(name){const letter=escapeHtml(String(name||'P').trim().charAt(0).toUpperCase()||'P');return `<svg class="avatar-symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span class="avatar-letter">${letter}</span>`}
 function dateLabel(s){const d=new Date(s);return isNaN(d)?'':d.toLocaleString('pt-PT',{dateStyle:'medium',timeStyle:'short'})}
 function toggleSearch(){const e=$('searchPanel');e.classList.toggle('open');if(e.classList.contains('open'))$('homeSearch').focus()}
-function searchServices(e){e.preventDefault();homeProviderQuery=$('homeSearch').value.trim();homeProviderCategory='Todos';document.querySelectorAll('.home-service-filter').forEach(b=>b.classList.toggle('active',b.dataset.category==='Todos'));renderHomeProviderCards();$('homeProfessionals').scrollIntoView({behavior:'smooth',block:'start'})}
+function searchServices(e){e.preventDefault();const query=$('homeSearch').value.trim();const destination='servicos.html';window.location.href=query?destination+'?q='+encodeURIComponent(query):destination}
 let homeProviderRows=[],homeProviderQuery='',homeProviderCategory='Todos',homeProvidersReady=false;
 function homeNormalize(value){return String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim()}
 function homeCategoryFromQuery(query){
