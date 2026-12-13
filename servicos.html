@@ -224,14 +224,23 @@ async function ensureSignedIn(){
   currentUser=data.session.user;return true;
 }
 async function loadSavedProviders(){
-  const {data:sessionData,error:sessionError}=await supabaseClient.auth.getSession();
-  if(sessionError)throw sessionError;
-  currentUser=sessionData.session?.user||null;
+  // Guardados são opcionais: uma falha nesta consulta nunca deve impedir
+  // a apresentação dos profissionais públicos da tabela providers.
   savedProviderIds.clear();
-  if(!currentUser)return;
-  const {data,error}=await supabaseClient.from('saved_items').select('item_id').eq('user_id',currentUser.id).eq('item_type','provider');
-  if(error)throw error;
-  (data||[]).forEach(row=>savedProviderIds.add(row.item_id));
+  currentUser=null;
+  try{
+    const {data:sessionData,error:sessionError}=await supabaseClient.auth.getSession();
+    if(sessionError)throw sessionError;
+    currentUser=sessionData.session?.user||null;
+    if(!currentUser)return;
+    const {data,error}=await supabaseClient.from('saved_items').select('item_id').eq('user_id',currentUser.id).eq('item_type','provider');
+    if(error)throw error;
+    (data||[]).forEach(row=>savedProviderIds.add(row.item_id));
+  }catch(error){
+    console.warn('Não foi possível carregar os guardados; os profissionais continuarão visíveis:',error);
+    savedProviderIds.clear();
+    currentUser=null;
+  }
 }
 async function toggleProviderSaved(providerId,button){
   if(button.disabled)return;button.disabled=true;
