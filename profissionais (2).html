@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#142b49">
+<title>NexaServ — Encontrar profissionais</title>
+<style>
+:root{--navy:#142b49;--blue:#1765a8;--teal:#0b938d;--bg:#f4f7fb;--muted:#66758a;--line:#e5eaf0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#17263b;font-family:Arial,Helvetica,sans-serif}
+a{text-decoration:none;color:inherit}button,input{font:inherit}
+header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 3px 14px #142b4908}
+.top{max-width:1100px;margin:auto;min-height:66px;padding:10px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-size:24px;font-weight:800;color:var(--navy)}.brand span{color:var(--teal)}
+.back{border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--navy);padding:10px 13px;font-weight:700}
+main{max-width:1100px;margin:25px auto;padding:0 18px 45px}
+.intro{background:linear-gradient(125deg,#132944,#24527b);color:#fff;padding:26px 25px;border-radius:18px;margin-bottom:18px}
+.intro h1{font-size:clamp(25px,4vw,34px);margin:0 0 8px}.intro p{margin:0;color:#d9e5f1;line-height:1.5}
+.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:18px}
+.search{display:flex;gap:9px}.search input{flex:1;min-width:0;border:1px solid var(--line);border-radius:11px;padding:13px;outline:none}
+.search input:focus{border-color:var(--blue);box-shadow:0 0 0 3px #1765a81a}
+.search button{border:0;border-radius:11px;background:var(--blue);color:white;padding:0 18px;font-weight:700}
+h2{font-size:19px;color:var(--navy);margin:0 0 13px}
+.categories{display:flex;flex-wrap:wrap;gap:8px}
+.category{border:1px solid var(--line);border-radius:22px;background:#fff;color:var(--navy);padding:9px 13px;font-size:13px;font-weight:700}
+.category.active{background:var(--navy);border-color:var(--navy);color:#fff}
+.status{font-size:13px;color:var(--muted);margin:0 0 13px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;min-width:0}
+.cover{height:155px;background:#e9edf3;display:flex;align-items:center;justify-content:center;font-size:42px;color:#8291a3;overflow:hidden}
+.cover img{width:100%;height:100%;object-fit:cover}
+.body{padding:13px}.tag{display:inline-block;background:#e8f5f3;color:#08645f;padding:5px 9px;border-radius:18px;font-size:11px;font-weight:800;margin-bottom:8px}
+.name{font-size:17px;color:var(--navy);margin:0 0 7px;overflow-wrap:anywhere}
+.meta{font-size:13px;color:var(--muted);line-height:1.45;margin-top:5px;overflow-wrap:anywhere}
+.featured{display:inline-block;margin-top:10px;padding:5px 8px;border-radius:18px;background:#fff1c2;color:#805500;font-size:11px;font-weight:800}
+.actions{display:flex;gap:7px;margin-top:12px}
+.actions a{flex:1;text-align:center;border-radius:9px;padding:10px 6px;font-size:12px;font-weight:800}
+.profile{background:var(--navy);color:#fff}.whatsapp{background:#16803a;color:#fff}
+.empty{padding:28px 18px;text-align:center;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:12px;color:var(--muted);line-height:1.5}
+@media(max-width:800px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){main{padding:0 11px 30px;margin:16px auto}.intro{padding:22px 18px}.panel{padding:14px}.grid{grid-template-columns:1fr}.cover{height:185px}.search button{padding:0 13px}}
+</style>
+</head>
+<body>
+<header><div class="top"><a class="brand" href="index.html">Nexa<span>Serv</span></a><a class="back" href="index.html">← Página inicial</a></div></header>
+<main>
+<section class="intro">
+ <h1>Encontre o profissional certo</h1>
+ <p>Escolha uma categoria ou pesquise pelo nome, serviço ou especialidade. Os resultados vêm dos profissionais publicados no NexaServ.</p>
+</section>
+<section class="panel">
+ <form class="search" id="searchForm">
+  <input id="searchInput" type="search" placeholder="Ex.: Pintura, Hamilton, canalização..." autocomplete="off">
+  <button type="submit">Pesquisar</button>
+ </form>
+</section>
+<section class="panel">
+ <h2>Categorias disponíveis</h2>
+ <div class="categories" id="categories"><button class="category active" type="button" data-category="Todos">Todos</button></div>
+</section>
+<div class="status" id="resultCount">A carregar profissionais...</div>
+<section class="grid" id="providerGrid"></section>
+<div class="empty" id="empty" hidden></div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL='https://zfwrojqzoitebaytvvxa.supabase.co';
+const SUPABASE_KEY='sb_publishable_7-CKacj6-07FxsnDRJSQ_-hvijNYm';
+const MEDIA_BUCKET='provider-media';
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=id=>document.getElementById(id);
+let providers=[],activeCategory='Todos';
+
+function normalize(value){
+ return String(value||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().trim();
+}
+function categoryAlias(query){
+ const map={
+  construcao:['construcao','construcoes','pedreiro','pedreiros','pladur','drywall','obras'],
+  canalizacao:['canalizacao','canalizador','canalizadores','canos','encanamento'],
+  electricidade:['electricidade','eletricidade','electricista','eletricista','electricistas','eletricistas'],
+  pintura:['pintura','pintor','pintores'],
+  carpintaria:['carpintaria','carpinteiro','carpinteiros','moveis','mobiliario'],
+  limpeza:['limpeza','limpezas','limpador','limpadora'],
+  tecnologia:['tecnologia','informatica','computadores','redes']
+ };
+ for(const [category,terms] of Object.entries(map))if(terms.includes(query))return category;
+ return '';
+}
+function buildCategories(){
+ const box=$('categories');box.replaceChildren();
+ const all=document.createElement('button');all.type='button';all.className='category active';all.textContent='Todos';all.dataset.category='Todos';
+ all.addEventListener('click',()=>chooseCategory('Todos'));box.appendChild(all);
+ const unique=[...new Set(providers.map(p=>String(p.category||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt'));
+ unique.forEach(category=>{
+  const button=document.createElement('button');button.type='button';button.className='category';button.textContent=category;button.dataset.category=category;
+  button.addEventListener('click',()=>chooseCategory(category));box.appendChild(button);
+ });
+}
+function chooseCategory(category){
+ activeCategory=category;
+ document.querySelectorAll('.category').forEach(button=>button.classList.toggle('active',normalize(button.dataset.category)===normalize(category)));
+ renderProviders();
+}
+async function getPhoto(providerId){
+ if(!providerId)return null;
+ try{
+  const {data,error}=await db.storage.from(MEDIA_BUCKET).list(String(providerId),{limit:100,sortBy:{column:'name',order:'asc'}});
+  if(error||!Array.isArray(data))return null;
+  const file=data.find(f=>f.name&&/\\.(jpg|jpeg|png|webp|gif)$/i.test(f.name)&&f.metadata)||data.find(f=>f.name&&/\\.(jpg|jpeg|png|webp|gif)$/i.test(f.name));
+  if(!file)return null;
+  return db.storage.from(MEDIA_BUCKET).getPublicUrl(String(providerId)+'/'+file.name).data?.publicUrl||null;
+ }catch(error){console.warn('Fotografia indisponível:',error);return null}
+}
+function createCard(provider){
+ const card=document.createElement('article');card.className='card';
+ const cover=document.createElement('div');cover.className='cover';cover.textContent='👤';
+ const body=document.createElement('div');body.className='body';
+ const tag=document.createElement('span');tag.className='tag';tag.textContent=provider.category||'Serviços';
+ const name=document.createElement('h3');name.className='name';name.textContent=provider.title||'Profissional';
+ const location=document.createElement('div');location.className='meta';location.textContent='📍 '+(provider.location||'Localização não indicada');
+ const description=document.createElement('div');description.className='meta';description.textContent=provider.description||'Serviço profissional.';
+ body.append(tag,name,location,description);
+ if(provider.is_featured){const featured=document.createElement('span');featured.className='featured';featured.textContent='⭐ Perfil em destaque';body.appendChild(featured)}
+ const actions=document.createElement('div');actions.className='actions';
+ const profile=document.createElement('a');profile.className='profile';profile.textContent='Ver perfil';profile.href='perfil.html?id='+encodeURIComponent(provider.id);actions.appendChild(profile);
+ const phone=String(provider.whatsapp||'').replace(/\\D/g,'').replace(/^244/,'');
+ if(phone){const wa=document.createElement('a');wa.className='whatsapp';wa.textContent='WhatsApp';wa.href='https://wa.me/244'+phone;wa.target='_blank';wa.rel='noopener noreferrer';actions.appendChild(wa)}
+ body.appendChild(actions);card.append(cover,body);
+ if(provider.provider_id)getPhoto(provider.provider_id).then(url=>{
+  if(url&&cover.isConnected){const img=document.createElement('img');img.src=url;img.alt='Fotografia de '+(provider.title||'profissional');img.loading='lazy';img.onerror=()=>{img.remove();cover.textContent='👤'};cover.replaceChildren(img)}
+ });
+ return card;
+}
+function renderProviders(){
+ const q=normalize($('searchInput').value),alias=categoryAlias(q);
+ const rows=providers.filter(provider=>{
+  const category=normalize(provider.category);
+  const categoryOk=normalize(activeCategory)==='todos'||category===normalize(activeCategory);
+  let queryOk=true;
+  if(q){
+   if(alias)queryOk=category===alias;
+   else queryOk=[provider.title,provider.category,provider.description,provider.location].some(value=>normalize(value).includes(q));
+  }
+  return categoryOk&&queryOk;
+ });
+ $('providerGrid').replaceChildren();
+ rows.forEach(provider=>$('providerGrid').appendChild(createCard(provider)));
+ $('resultCount').textContent=rows.length+' profissional(is) encontrado(s)';
+ $('empty').hidden=rows.length>0;
+ $('empty').textContent=providers.length?'Nenhum profissional encontrado. Experimente outro nome, serviço ou categoria.':'Ainda não existem profissionais publicados.';
+}
+async function loadProviders(){
+ $('resultCount').textContent='A carregar profissionais...';
+ try{
+  const {data,error}=await db.from('providers').select('id,provider_id,category,title,description,location,whatsapp,is_featured,created_at').order('is_featured',{ascending:false}).order('created_at',{ascending:false});
+  if(error)throw error;
+  providers=data||[];
+  buildCategories();
+  const params=new URLSearchParams(location.search),query=params.get('q')||'';
+  $('searchInput').value=query;
+  const foundCategory=providers.find(p=>normalize(p.category)===categoryAlias(normalize(query)));
+  if(foundCategory&&query){activeCategory=foundCategory.category;document.querySelectorAll('.category').forEach(b=>b.classList.toggle('active',normalize(b.dataset.category)===normalize(activeCategory)))}
+  renderProviders();
+ }catch(error){
+  console.error('Erro ao carregar profissionais:',error);
+  $('resultCount').textContent='Não foi possível carregar os profissionais.';
+  $('empty').hidden=false;
+  $('empty').textContent='Verifique a ligação à internet e tente novamente.';
+ }
+}
+$('searchForm').addEventListener('submit',event=>{event.preventDefault();renderProviders()});
+$('searchInput').addEventListener('input',renderProviders);
+loadProviders();
+</script>
+</body>
+</html>
