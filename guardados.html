@@ -491,8 +491,8 @@ savedList.addEventListener('click', event => {
   if(button) removeSaved(button.dataset.savedId, button);
 });
 
-supabaseClient.auth.onAuthStateChange((event, session) => {
-  if(event === 'SIGNED_OUT' || !session){
+supabaseClient.auth.onAuthStateChange((event) => {
+  if(event === 'SIGNED_OUT'){
     window.location.replace('conta.html');
   }
 });
