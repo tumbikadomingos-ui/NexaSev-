@@ -315,6 +315,9 @@ function filterCards(){
   if(totalProviders===0){empty.textContent=serviceTranslate('Ainda não existem profissionais publicados. Volte mais tarde!');empty.hidden=false;}
   else{empty.textContent=serviceTranslate('Nenhum profissional encontrado. Tente outra pesquisa ou categoria.');empty.hidden=visible>0;}
   grid.hidden=visible===0;
+  if(query){
+    document.getElementById('professionals').scrollIntoView({behavior:'smooth',block:'start'});
+  }
 }
 function showLoading(){document.getElementById('loading').hidden=false;document.getElementById('error').hidden=true;document.getElementById('empty').hidden=true;document.getElementById('cards').hidden=true}
 async function getProviderPhoto(providerId){
