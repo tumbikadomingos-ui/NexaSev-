@@ -3,10 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>NexaServ — Entrar ou criar conta</title>
-
+<title>NexaServ — Guardados</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <style>
 :root{
   --primary:#111827;
@@ -18,48 +16,40 @@
   --danger:#b42318;
   --success:#067647;
 }
-
-*{
-  box-sizing:border-box;
-  margin:0;
-  padding:0;
-}
-
+*{box-sizing:border-box;margin:0;padding:0}
 body{
   font-family:Arial,Helvetica,sans-serif;
   background:var(--bg);
   color:#172033;
   min-height:100vh;
 }
-
 header{
   background:#fff;
   border-bottom:1px solid var(--line);
+  position:sticky;
+  top:0;
+  z-index:5;
 }
-
 .nav{
-  max-width:700px;
+  max-width:1050px;
   margin:auto;
-  padding:18px 20px;
+  padding:15px 20px;
   display:flex;
-  justify-content:center;
+  align-items:center;
+  justify-content:space-between;
+  gap:15px;
 }
-
 .logo{
-  font-size:24px;
+  font-size:23px;
   font-weight:800;
   display:flex;
   align-items:center;
   gap:7px;
+  color:var(--primary);
 }
-
-.logo span{
-  color:var(--accent);
-}
-
+.logo span{color:var(--accent)}
 .logo-mark{
-  width:34px;
-  height:34px;
+  width:34px;height:34px;
   display:inline-flex;
   align-items:center;
   justify-content:center;
@@ -69,720 +59,445 @@ header{
   font-weight:900;
   font-size:20px;
 }
-
-main{
-  max-width:500px;
-  margin:0 auto;
-  padding:40px 20px 60px;
+.nav-links{display:flex;align-items:center;gap:10px}
+.nav-links a{
+  color:#344054;
+  text-decoration:none;
+  font-size:14px;
+  font-weight:700;
+  padding:10px 13px;
+  border-radius:9px;
 }
-
-.card{
+.nav-links a:hover{background:#f2f4f7}
+main{
+  max-width:1000px;
+  margin:0 auto;
+  padding:35px 20px 60px;
+}
+.heading{margin-bottom:22px}
+.heading h1{font-size:29px;margin-bottom:8px;color:#172033}
+.heading p{color:var(--muted);line-height:1.5}
+.panel{
   background:var(--card);
   border:1px solid var(--line);
-  border-radius:20px;
-  padding:28px;
-  box-shadow:0 10px 35px rgba(16,24,40,.07);
-}
-
-.tabs{
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  background:#f2f4f7;
-  padding:4px;
-  border-radius:12px;
-  margin-bottom:28px;
-}
-
-.tabs button{
-  border:0;
-  background:transparent;
-  padding:12px;
-  border-radius:9px;
-  font-weight:700;
-  color:var(--muted);
-  cursor:pointer;
-}
-
-.tabs button.active{
-  background:#fff;
-  color:var(--primary);
-  box-shadow:0 2px 6px rgba(16,24,40,.08);
-}
-
-.icon{
-  font-size:36px;
-  margin-bottom:12px;
-  text-align:center;
-}
-
-.title{
-  font-size:27px;
-  text-align:center;
-  margin-bottom:8px;
-}
-
-.subtitle{
-  color:var(--muted);
-  line-height:1.5;
-  text-align:center;
-  margin-bottom:25px;
-}
-
-label{
-  display:block;
-  font-size:14px;
-  font-weight:700;
-  margin-bottom:7px;
-}
-
-.input-group{
-  position:relative;
-  margin-bottom:17px;
-}
-
-.input-group input{
-  width:100%;
-  padding:14px 48px 14px 14px;
-  border:1px solid #d0d5dd;
-  border-radius:10px;
-  font-size:16px;
-  outline:none;
-}
-
-.input-group input:focus{
-  border-color:var(--accent);
-  box-shadow:0 0 0 3px rgba(245,158,11,.14);
-}
-
-.toggle-password{
-  position:absolute;
-  right:12px;
-  top:50%;
-  transform:translateY(-50%);
-  border:0;
-  background:none;
-  cursor:pointer;
-  font-size:18px;
-}
-
-.forgot{
-  display:block;
-  text-align:right;
-  margin:-5px 0 18px;
-  color:#b45309;
-  font-size:13px;
-  font-weight:700;
-  cursor:pointer;
-}
-
-.submit{
-  width:100%;
-  border:0;
-  background:var(--primary);
-  color:#fff;
-  padding:14px;
-  border-radius:10px;
-  font-size:16px;
-  font-weight:800;
-  cursor:pointer;
-}
-
-.submit:hover{
-  opacity:.94;
-}
-
-.submit:disabled{
-  opacity:.6;
-  cursor:not-allowed;
-}
-
-.message{
-  min-height:22px;
-  text-align:center;
-  margin-top:15px;
-  font-size:14px;
-  font-weight:600;
-}
-
-.hint{
-  text-align:center;
-  color:var(--muted);
-  font-size:13px;
-  margin-top:20px;
-  line-height:1.5;
-}
-
-.modal{
-  display:none;
-  position:fixed;
-  inset:0;
-  background:rgba(0,0,0,.45);
-  align-items:center;
-  justify-content:center;
-  padding:20px;
-  z-index:10;
-}
-
-.modal-box{
-  background:#fff;
-  width:100%;
-  max-width:400px;
   border-radius:18px;
-  padding:25px;
-  box-shadow:0 15px 50px rgba(0,0,0,.2);
+  padding:22px;
+  box-shadow:0 8px 28px rgba(16,24,40,.05);
 }
-
-.modal-box h2{
-  margin-bottom:8px;
-}
-
-.modal-box p{
-  color:var(--muted);
-  font-size:14px;
-  line-height:1.5;
+.toolbar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:15px;
+  flex-wrap:wrap;
   margin-bottom:20px;
 }
-
-.modal-actions{
-  display:flex;
-  gap:10px;
-}
-
-.modal-actions button{
-  flex:1;
-  padding:12px;
-  border-radius:9px;
+.filters{display:flex;gap:8px;flex-wrap:wrap}
+.filter{
+  border:1px solid var(--line);
+  background:#fff;
+  color:#475467;
+  padding:10px 14px;
+  border-radius:10px;
   font-weight:700;
   cursor:pointer;
 }
-
-.cancel{
-  border:1px solid var(--line);
-  background:#fff;
-}
-
-.reset{
-  border:0;
+.filter.active{
   background:var(--primary);
+  border-color:var(--primary);
   color:#fff;
 }
-
-@media(max-width:480px){
-  main{
-    padding:25px 14px 40px;
-  }
-
-  .card{
-    padding:22px 18px;
-  }
-
-  .title{
-    font-size:24px;
-  }
+.count{font-size:13px;color:var(--muted);font-weight:700}
+.list{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:14px;
+}
+.saved-card{
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:16px;
+  display:flex;
+  gap:13px;
+  min-width:0;
+  background:#fff;
+}
+.thumb{
+  width:76px;height:76px;flex:0 0 76px;
+  border-radius:11px;
+  background:#f2f4f7;
+  display:flex;align-items:center;justify-content:center;
+  overflow:hidden;font-size:28px;
+}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.card-content{min-width:0;flex:1}
+.type{
+  display:inline-block;
+  font-size:11px;
+  font-weight:800;
+  text-transform:uppercase;
+  letter-spacing:.04em;
+  color:#8a4b08;
+  background:#fff4df;
+  border-radius:20px;
+  padding:5px 8px;
+  margin-bottom:7px;
+}
+.card-content h2{
+  font-size:16px;
+  line-height:1.35;
+  margin-bottom:5px;
+  overflow-wrap:anywhere;
+}
+.description{
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.45;
+  overflow-wrap:anywhere;
+}
+.card-bottom{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin-top:12px;
+}
+.remove{
+  border:1px solid #fecdca;
+  background:#fff;
+  color:var(--danger);
+  border-radius:8px;
+  padding:8px 10px;
+  font-size:12px;
+  font-weight:700;
+  cursor:pointer;
+}
+.remove:hover{background:#fff5f4}
+.status{
+  text-align:center;
+  padding:35px 15px;
+  color:var(--muted);
+  line-height:1.5;
+}
+.status strong{display:block;color:#344054;font-size:17px;margin-bottom:7px}
+.status.error{color:var(--danger)}
+.hidden{display:none!important}
+@media(max-width:700px){
+  main{padding:25px 14px 40px}
+  .list{grid-template-columns:1fr}
+  .panel{padding:16px}
+  .heading h1{font-size:25px}
+}
+@media(max-width:420px){
+  .nav{padding:12px 14px}
+  .logo{font-size:20px}
+  .nav-links a{padding:9px;font-size:12px}
+  .saved-card{padding:12px;gap:10px}
+  .thumb{width:62px;height:62px;flex-basis:62px}
 }
 </style>
 </head>
-
 <body>
-
 <header>
   <div class="nav">
     <div class="logo">
       <span class="logo-mark">N</span>
       Nexa<span>Serv</span>
     </div>
+    <nav class="nav-links">
+      <a href="index.html">Início</a>
+      <a href="servicos.html">Serviços</a>
+    </nav>
   </div>
 </header>
 
 <main>
+  <section class="heading">
+    <h1>Guardados</h1>
+    <p>Aqui encontras os profissionais, publicações e serviços que guardaste.</p>
+  </section>
 
-<section class="card">
-
-  <div class="tabs">
-    <button id="loginTab" class="active" onclick="setMode('login')">
-      Entrar
-    </button>
-
-    <button id="signupTab" onclick="setMode('signup')">
-      Criar conta
-    </button>
-  </div>
-
-  <div class="icon">🔐</div>
-
-  <h1 class="title" id="title">
-    Entrar no NexaServ
-  </h1>
-
-  <p class="subtitle" id="subtitle">
-    Entre na sua conta para continuar.
-  </p>
-
-  <form onsubmit="submitAuth(event)">
-
-    <label for="email">E-mail</label>
-
-    <div class="input-group">
-      <input
-        id="email"
-        type="email"
-        placeholder="seuemail@exemplo.com"
-        autocomplete="email"
-        required
-      >
+  <section class="panel">
+    <div class="toolbar">
+      <div class="filters" aria-label="Filtrar guardados">
+        <button class="filter active" data-filter="all" type="button">Todos</button>
+        <button class="filter" data-filter="provider" type="button">Profissionais</button>
+        <button class="filter" data-filter="post" type="button">Publicações</button>
+        <button class="filter" data-filter="service" type="button">Serviços</button>
+      </div>
+      <div class="count" id="count">A carregar...</div>
     </div>
 
-    <label for="password">Senha</label>
-
-    <div class="input-group">
-      <input
-        id="password"
-        type="password"
-        placeholder="Digite a sua senha"
-        autocomplete="current-password"
-        minlength="6"
-        required
-      >
-
-      <button
-        type="button"
-        class="toggle-password"
-        onclick="togglePassword()"
-        aria-label="Mostrar senha"
-      >
-        👁️
-      </button>
+    <div id="status" class="status">
+      <strong>A carregar os teus Guardados...</strong>
+      Aguarda um momento.
     </div>
-
-    <span
-      class="forgot"
-      id="forgot"
-      onclick="openReset()"
-    >
-      Esqueci a minha senha
-    </span>
-
-    <button
-      class="submit"
-      id="submit"
-      type="submit"
-    >
-      Entrar
-    </button>
-
-  </form>
-
-  <div class="message" id="message"></div>
-
-  <p class="hint">
-    A sua conta permite continuar para o seu espaço profissional no NexaServ.
-  </p>
-
-</section>
-
+    <div id="savedList" class="list"></div>
+  </section>
 </main>
 
-<div class="modal" id="resetModal">
-
-  <div class="modal-box">
-
-    <h2>Recuperar senha</h2>
-
-    <p>
-      Digite o seu e-mail. Enviaremos as instruções para criar uma nova senha.
-    </p>
-
-    <label for="resetEmail">E-mail</label>
-
-    <div class="input-group">
-      <input
-        id="resetEmail"
-        type="email"
-        placeholder="seuemail@exemplo.com"
-      >
-    </div>
-
-    <div class="modal-actions">
-
-      <button
-        class="cancel"
-        type="button"
-        onclick="closeReset()"
-      >
-        Cancelar
-      </button>
-
-      <button
-        class="reset"
-        type="button"
-        onclick="resetPassword()"
-      >
-        Enviar
-      </button>
-
-    </div>
-
-    <div class="message" id="resetMessage"></div>
-
-  </div>
-
-</div>
-
 <script>
+const SUPABASE_URL = 'https://zfwrojqzoitebaytvvxa.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_7-CKacj6-07FxsnDRJSUPQ_-hvijNYm';
+const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const SUPABASE_URL =
-'https://zfwrojqzoitebaytvvxa.supabase.co';
+let currentUser = null;
+let savedEntries = [];
+let activeFilter = 'all';
 
-const SUPABASE_KEY =
-'sb_publishable_7-CKacj6-07FxsnDRJSUPQ_-hvijNYm';
+const statusBox = document.getElementById('status');
+const savedList = document.getElementById('savedList');
+const countBox = document.getElementById('count');
 
-const supabaseClient =
-supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
-let mode = 'login';
-
-const translations = {
-  pt: {
-    login:'Entrar', signup:'Criar conta', loginTitle:'Entrar no NexaServ',
-    signupTitle:'Criar conta no NexaServ', loginSub:'Entre na sua conta para continuar.',
-    signupSub:'Crie a sua conta para começar.', email:'E-mail', password:'Senha',
-    passwordPlaceholder:'Digite a sua senha', show:'Mostrar senha', hide:'Ocultar senha',
-    forgot:'Esqueci a minha senha', hint:'A sua conta permite continuar para o seu espaço profissional no NexaServ.',
-    resetTitle:'Recuperar senha', resetText:'Digite o seu e-mail. Enviaremos as instruções para criar uma nova senha.',
-    cancel:'Cancelar', send:'Enviar', wait:'Aguarde...', created:'Conta criada com sucesso!',
-    confirm:'Conta criada. Verifique o seu e-mail para confirmar a conta.',
-    logged:'Sessão iniciada com sucesso!', badLogin:'E-mail ou senha incorretos.',
-    createError:'Não foi possível criar a conta.', enterEmail:'Digite o seu e-mail.',
-    sending:'A enviar...', sent:'Instruções enviadas para o seu e-mail.',
-    sendError:'Não foi possível enviar o e-mail.'
-  },
-  en: {
-    login:'Log in', signup:'Create account', loginTitle:'Log in to NexaServ',
-    signupTitle:'Create your NexaServ account', loginSub:'Log in to your account to continue.',
-    signupSub:'Create your account to get started.', email:'Email', password:'Password',
-    passwordPlaceholder:'Enter your password', show:'Show password', hide:'Hide password',
-    forgot:'Forgot my password', hint:'Your account lets you continue to your professional space on NexaServ.',
-    resetTitle:'Reset password', resetText:'Enter your email. We will send instructions to create a new password.',
-    cancel:'Cancel', send:'Send', wait:'Please wait...', created:'Account created successfully!',
-    confirm:'Account created. Check your email to confirm your account.',
-    logged:'You are now logged in!', badLogin:'Incorrect email or password.',
-    createError:'Could not create the account.', enterEmail:'Enter your email address.',
-    sending:'Sending...', sent:'Instructions sent to your email.',
-    sendError:'Could not send the email.'
-  },
-  es: {
-    login:'Iniciar sesión', signup:'Crear cuenta', loginTitle:'Entrar en NexaServ',
-    signupTitle:'Crear cuenta en NexaServ', loginSub:'Inicia sesión para continuar.',
-    signupSub:'Crea tu cuenta para comenzar.', email:'Correo electrónico', password:'Contraseña',
-    passwordPlaceholder:'Introduce tu contraseña', show:'Mostrar contraseña', hide:'Ocultar contraseña',
-    forgot:'Olvidé mi contraseña', hint:'Tu cuenta te permite acceder a tu espacio profesional en NexaServ.',
-    resetTitle:'Recuperar contraseña', resetText:'Introduce tu correo. Te enviaremos las instrucciones para crear una nueva contraseña.',
-    cancel:'Cancelar', send:'Enviar', wait:'Espera...', created:'¡Cuenta creada correctamente!',
-    confirm:'Cuenta creada. Revisa tu correo para confirmar la cuenta.',
-    logged:'¡Sesión iniciada correctamente!', badLogin:'Correo o contraseña incorrectos.',
-    createError:'No se pudo crear la cuenta.', enterEmail:'Introduce tu correo electrónico.',
-    sending:'Enviando...', sent:'Instrucciones enviadas a tu correo.',
-    sendError:'No se pudo enviar el correo.'
-  },
-  fr: {
-    login:'Se connecter', signup:'Créer un compte', loginTitle:'Se connecter à NexaServ',
-    signupTitle:'Créer un compte NexaServ', loginSub:'Connectez-vous à votre compte pour continuer.',
-    signupSub:'Créez votre compte pour commencer.', email:'E-mail', password:'Mot de passe',
-    passwordPlaceholder:'Saisissez votre mot de passe', show:'Afficher le mot de passe', hide:'Masquer le mot de passe',
-    forgot:'Mot de passe oublié', hint:'Votre compte vous permet d’accéder à votre espace professionnel sur NexaServ.',
-    resetTitle:'Réinitialiser le mot de passe', resetText:'Saisissez votre e-mail. Nous vous enverrons les instructions pour créer un nouveau mot de passe.',
-    cancel:'Annuler', send:'Envoyer', wait:'Veuillez patienter...', created:'Compte créé avec succès !',
-    confirm:'Compte créé. Vérifiez votre e-mail pour confirmer votre compte.',
-    logged:'Connexion réussie !', badLogin:'E-mail ou mot de passe incorrect.',
-    createError:'Impossible de créer le compte.', enterEmail:'Saisissez votre adresse e-mail.',
-    sending:'Envoi en cours...', sent:'Instructions envoyées à votre adresse e-mail.',
-    sendError:'Impossible d’envoyer l’e-mail.'
-  }
-};
-const language = (localStorage.getItem('nexaserv_language') || 'pt').toLowerCase();
-const lang = translations[language] ? language : 'pt';
-const t = key => translations[lang][key] || translations.pt[key] || key;
-
-function applyLanguage(){
-  document.documentElement.lang = lang;
-  document.title = 'NexaServ — ' + (lang === 'en' ? 'Log in or create account' : lang === 'es' ? 'Iniciar sesión o crear cuenta' : lang === 'fr' ? 'Connexion ou création de compte' : 'Entrar ou criar conta');
-  document.getElementById('loginTab').textContent = t('login');
-  document.getElementById('signupTab').textContent = t('signup');
-  document.querySelector('label[for="email"]').textContent = t('email');
-  document.querySelector('label[for="password"]').textContent = t('password');
-  document.getElementById('email').placeholder = lang === 'pt' ? 'seuemail@exemplo.com' : 'youremail@example.com';
-  document.getElementById('resetEmail').placeholder = document.getElementById('email').placeholder;
-  document.getElementById('password').placeholder = t('passwordPlaceholder');
-  document.querySelector('.toggle-password').setAttribute('aria-label', t('show'));
-  document.getElementById('forgot').textContent = t('forgot');
-  document.querySelector('.hint').textContent = t('hint');
-  document.querySelector('.modal-box h2').textContent = t('resetTitle');
-  document.querySelector('.modal-box p').textContent = t('resetText');
-  document.querySelector('label[for="resetEmail"]').textContent = t('email');
-  document.querySelector('.cancel').textContent = t('cancel');
-  document.querySelector('.reset').textContent = t('send');
-  setMode(mode);
+function escapeHTML(value){
+  return String(value ?? '').replace(/[&<>"']/g, char => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  })[char]);
 }
 
-
-
-function setMode(newMode){
-
-  mode = newMode;
-
-  const signup = mode === 'signup';
-
-  document
-    .getElementById('loginTab')
-    .classList.toggle('active', !signup);
-
-  document
-    .getElementById('signupTab')
-    .classList.toggle('active', signup);
-
-  document.getElementById('title').textContent =
-    signup
-      ? t('signupTitle')
-      : t('loginTitle');
-
-  document.getElementById('subtitle').textContent =
-    signup
-      ? t('signupSub')
-      : t('loginSub');
-
-  document.getElementById('submit').textContent =
-    signup
-      ? t('signup')
-      : t('login');
-
-  document.getElementById('forgot').style.display =
-    signup ? 'none' : 'block';
-
-  document.getElementById('password').value = '';
-
-  document.getElementById('message').textContent = '';
-}
-
-
-function togglePassword(){
-
-  const password =
-    document.getElementById('password');
-
-  const button =
-    document.querySelector('.toggle-password');
-
-  if(password.type === 'password'){
-
-    password.type = 'text';
-
-    button.textContent = '🙈';
-    button.setAttribute('aria-label', t('hide'));
-
-  }else{
-
-    password.type = 'password';
-
-    button.textContent = '👁️';
-    button.setAttribute('aria-label', t('show'));
-  }
-}
-
-
-async function submitAuth(e){
-
-  e.preventDefault();
-
-  const email =
-    document.getElementById('email').value.trim();
-
-  const password =
-    document.getElementById('password').value;
-
-  const msg =
-    document.getElementById('message');
-
-  const btn =
-    document.getElementById('submit');
-
-  msg.textContent = '';
-  msg.style.color = '#067647';
-
-  btn.disabled = true;
-  btn.textContent = t('wait');
-
-  try{
-
-    let result;
-
-    if(mode === 'signup'){
-
-      result =
-        await supabaseClient.auth.signUp({
-          email: email,
-          password: password
-        });
-
-      if(result.error){
-        throw result.error;
-      }
-
-      if(result.data.session){
-
-        msg.textContent =
-          t('created');
-
-        setTimeout(
-          goToOwnerPage,
-          700
-        );
-
-      }else{
-
-        msg.textContent =
-          t('confirm');
-      }
-
-    }else{
-
-      result =
-        await supabaseClient.auth.signInWithPassword({
-          email: email,
-          password: password
-        });
-
-      if(result.error){
-        throw result.error;
-      }
-
-      msg.textContent =
-        t('logged');
-
-      setTimeout(
-        goToOwnerPage,
-        700
-      );
+function firstValue(object, keys){
+  for(const key of keys){
+    const value = object && object[key];
+    if(value !== null && value !== undefined && String(value).trim() !== ''){
+      return value;
     }
+  }
+  return '';
+}
 
-  }catch(err){
-
-    msg.style.color = '#b42318';
-
-    msg.textContent =
-      mode === 'login'
-        ? t('badLogin')
-        : (
-          err.message ||
-          t('createError')
-        );
-
-  }finally{
-
-    btn.disabled = false;
-
-    btn.textContent =
-      mode === 'signup'
-        ? t('signup')
-        : t('login');
+function validImageUrl(value){
+  if(!value) return '';
+  try{
+    const url = new URL(String(value), window.location.href);
+    return ['http:','https:'].includes(url.protocol) ? url.href : '';
+  }catch(_){
+    return '';
   }
 }
 
-
-function goToOwnerPage(){
-
-  window.location.href = 'dono.html';
+function typeLabel(type){
+  if(type === 'provider') return 'Profissional';
+  if(type === 'post') return 'Publicação';
+  if(type === 'service') return 'Serviço';
+  return 'Guardado';
 }
 
-
-function openReset(){
-
-  document.getElementById('resetModal').style.display =
-    'flex';
-
-  document.getElementById('resetEmail').value =
-    document.getElementById('email').value.trim();
-
-  document.getElementById('resetMessage').textContent =
-    '';
+function itemTitle(type, item){
+  if(type === 'provider'){
+    return firstValue(item, ['title','name','provider_name','full_name']) || 'Profissional NexaServ';
+  }
+  if(type === 'post'){
+    return firstValue(item, ['title','content','text','description']) || 'Publicação guardada';
+  }
+  if(type === 'service'){
+    return firstValue(item, ['title','name','service_name','description']) || 'Serviço guardado';
+  }
+  return 'Conteúdo guardado';
 }
 
-
-function closeReset(){
-
-  document.getElementById('resetModal').style.display =
-    'none';
+function itemDescription(type, item){
+  if(type === 'provider'){
+    const category = firstValue(item, ['category','service_type','profession','specialty']);
+    const location = firstValue(item, ['city','location','province','municipality']);
+    return [category,location].filter(Boolean).join(' · ') ||
+      firstValue(item, ['description','bio']) || 'Perfil profissional guardado.';
+  }
+  if(type === 'post'){
+    return firstValue(item, ['description','body','caption']) || 'Publicação que guardaste no mural.';
+  }
+  if(type === 'service'){
+    return firstValue(item, ['category','service_type','description']) || 'Serviço que guardaste.';
+  }
+  return '';
 }
 
+function itemImage(item){
+  return validImageUrl(firstValue(item, [
+    'image_url','photo_url','avatar_url','cover_url','media_url','image','photo'
+  ]));
+}
 
-async function resetPassword(){
+function itemEmoji(type){
+  if(type === 'provider') return '👷';
+  if(type === 'post') return '📰';
+  if(type === 'service') return '🛠️';
+  return '🔖';
+}
 
-  const email =
-    document.getElementById('resetEmail').value.trim();
+function showStatus(title, message, isError=false){
+  statusBox.classList.remove('hidden');
+  statusBox.classList.toggle('error', isError);
+  statusBox.innerHTML = '<strong>' + escapeHTML(title) + '</strong>' + escapeHTML(message);
+}
 
-  const msg =
-    document.getElementById('resetMessage');
+async function fetchContentForType(type, ids){
+  const tableByType = {
+    provider:'providers',
+    post:'posts',
+    service:'services'
+  };
+  const table = tableByType[type];
+  if(!table || !ids.length) return new Map();
 
-  if(!email){
+  const {data,error} = await supabaseClient
+    .from(table)
+    .select('*')
+    .in('id', ids);
 
-    msg.style.color = '#b42318';
+  if(error){
+    console.error('Erro ao carregar ' + table + ':', error);
+    return new Map();
+  }
+  return new Map((data || []).map(item => [String(item.id), item]));
+}
 
-    msg.textContent =
-      t('enterEmail');
+async function loadSaved(){
+  showStatus('A carregar os teus Guardados...', 'Aguarda um momento.');
+  savedList.innerHTML = '';
+  countBox.textContent = 'A carregar...';
 
+  const {data:sessionData,error:sessionError} = await supabaseClient.auth.getSession();
+
+  if(sessionError){
+    console.error('Erro ao verificar sessão:', sessionError);
+    showStatus('Não foi possível verificar a sessão.', 'Atualiza a página e tenta novamente.', true);
+    countBox.textContent = '';
     return;
   }
 
-  msg.style.color = '#067647';
+  if(!sessionData || !sessionData.session){
+    window.location.replace('conta.html');
+    return;
+  }
 
-  msg.textContent =
-    t('sending');
+  currentUser = sessionData.session.user;
 
-  try{
+  const {data:savedData,error:savedError} = await supabaseClient
+    .from('saved_items')
+    .select('id,user_id,item_type,item_id,created_at')
+    .eq('user_id', currentUser.id)
+    .order('created_at', {ascending:false});
 
-    const { error } =
-      await supabaseClient.auth.resetPasswordForEmail(
-        email,
-        {
-          redirectTo:
-            window.location.origin +
-            '/conta.html'
-        }
-      );
+  if(savedError){
+    console.error('Erro ao carregar saved_items:', savedError);
+    showStatus('Não foi possível carregar os Guardados.', 'Verifica a ligação à tabela saved_items e as permissões RLS do Supabase.', true);
+    countBox.textContent = '';
+    return;
+  }
 
-    if(error){
-      throw error;
+  const entries = savedData || [];
+  const types = ['provider','post','service'];
+  const contentMaps = {};
+
+  await Promise.all(types.map(async type => {
+    const ids = entries
+      .filter(entry => entry.item_type === type)
+      .map(entry => String(entry.item_id));
+    contentMaps[type] = await fetchContentForType(type, ids);
+  }));
+
+  savedEntries = entries.map(entry => {
+    const type = entry.item_type;
+    const content = contentMaps[type] && contentMaps[type].get(String(entry.item_id));
+    return {...entry, content:content || null};
+  });
+
+  renderSaved();
+}
+
+function renderSaved(){
+  const filtered = activeFilter === 'all'
+    ? savedEntries
+    : savedEntries.filter(entry => entry.item_type === activeFilter);
+
+  countBox.textContent = filtered.length + (filtered.length === 1 ? ' item' : ' itens');
+  savedList.innerHTML = '';
+
+  if(!filtered.length){
+    statusBox.classList.remove('hidden');
+    if(savedEntries.length === 0){
+      showStatus('Ainda não tens conteúdos guardados.', 'Quando guardares um profissional, uma publicação ou um serviço, ele aparecerá aqui.');
+    }else{
+      showStatus('Nenhum resultado nesta categoria.', 'Escolhe outra categoria para veres os teus Guardados.');
     }
+    return;
+  }
 
-    msg.textContent =
-      t('sent');
+  statusBox.classList.add('hidden');
 
-  }catch(err){
+  for(const entry of filtered){
+    const content = entry.content;
+    const title = content ? itemTitle(entry.item_type, content) : 'Conteúdo já não disponível';
+    const description = content ? itemDescription(entry.item_type, content) : 'Este conteúdo pode ter sido removido.';
+    const imageUrl = content ? itemImage(content) : '';
+    const thumb = imageUrl
+      ? '<img src="' + escapeHTML(imageUrl) + '" alt="">'
+      : escapeHTML(itemEmoji(entry.item_type));
 
-    msg.style.color = '#b42318';
-
-    msg.textContent =
-      err.message ||
-      t('sendError');
+    const card = document.createElement('article');
+    card.className = 'saved-card';
+    card.innerHTML = `
+      <div class="thumb">${thumb}</div>
+      <div class="card-content">
+        <span class="type">${escapeHTML(typeLabel(entry.item_type))}</span>
+        <h2>${escapeHTML(title)}</h2>
+        <p class="description">${escapeHTML(description)}</p>
+        <div class="card-bottom">
+          <span class="description">${content ? 'No teu arquivo' : 'Indisponível'}</span>
+          <button class="remove" type="button" data-saved-id="${escapeHTML(entry.id)}">Retirar</button>
+        </div>
+      </div>`;
+    savedList.appendChild(card);
   }
 }
 
+async function removeSaved(savedId, button){
+  if(!currentUser) return;
+  const confirmed = window.confirm('Queres retirar este conteúdo dos Guardados?');
+  if(!confirmed) return;
 
-window.addEventListener('click', function(e){
+  button.disabled = true;
+  button.textContent = 'A retirar...';
 
-  const modal =
-    document.getElementById('resetModal');
+  const {error} = await supabaseClient
+    .from('saved_items')
+    .delete()
+    .eq('id', savedId)
+    .eq('user_id', currentUser.id);
 
-  if(e.target === modal){
-
-    closeReset();
+  if(error){
+    console.error('Erro ao retirar dos Guardados:', error);
+    button.disabled = false;
+    button.textContent = 'Retirar';
+    alert('Não foi possível retirar este conteúdo. Tenta novamente.');
+    return;
   }
 
+  savedEntries = savedEntries.filter(entry => String(entry.id) !== String(savedId));
+  renderSaved();
+}
+
+document.querySelectorAll('.filter').forEach(button => {
+  button.addEventListener('click', () => {
+    document.querySelectorAll('.filter').forEach(item => item.classList.remove('active'));
+    button.classList.add('active');
+    activeFilter = button.dataset.filter;
+    renderSaved();
+  });
 });
 
-applyLanguage();
+savedList.addEventListener('click', event => {
+  const button = event.target.closest('.remove');
+  if(button) removeSaved(button.dataset.savedId, button);
+});
 
+supabaseClient.auth.onAuthStateChange((event, session) => {
+  if(event === 'SIGNED_OUT' || !session){
+    window.location.replace('conta.html');
+  }
+});
+
+loadSaved();
 </script>
-
 </body>
- </html>
- 
+</html>
