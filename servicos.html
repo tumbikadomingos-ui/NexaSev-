@@ -279,13 +279,35 @@ function applyUrlFilters(){
     else{currentFilter='Todos';document.querySelectorAll('.filter').forEach(button=>button.classList.toggle('active',normalizeText(button.dataset.filter||button.textContent)==='todos'));}
   }
 }
+function categoryFromSearch(query){
+  const categories={
+    'construcao':['construcao','construcoes','pedreiro','pedreiros','pladur','drywall','obras'],
+    'canalizacao':['canalizacao','canalizador','canalizadores','canos','encanamento'],
+    'electricidade':['electricidade','eletricidade','electricista','eletricista','electricistas','eletricistas'],
+    'pintura':['pintura','pintor','pintores'],
+    'carpintaria':['carpintaria','carpinteiro','carpinteiros','moveis','mobiliario'],
+    'limpeza':['limpeza','limpezas','limpador','limpadora'],
+    'tecnologia':['tecnologia','informatica','computadores','redes']
+  };
+  for(const [category,terms] of Object.entries(categories)){
+    if(terms.includes(query))return category;
+  }
+  if(['outros','outro','outras','outros servicos'].includes(query))return 'outros';
+  return '';
+}
+function cardMatchesCategory(card,category){
+  const cardCategory=normalizeText(card.dataset.cat);
+  if(category==='outros')return !['construcao','canalizacao','electricidade','pintura','carpintaria','limpeza','tecnologia'].includes(cardCategory);
+  return cardCategory===category;
+}
 function filterCards(){
   const query=normalizeText(document.getElementById('searchInput')?.value||'');
+  const searchedCategory=categoryFromSearch(query);
   const active=normalizeText(currentFilter);let visible=0;
   document.querySelectorAll('#cards .card').forEach(card=>{
-    const searchable=normalizeText((card.dataset.search||'')+' '+(card.dataset.cat||'')+' '+(card.innerText||''));
-    const categoryMatches=active==='todos'||(active==='outros'?!['construcao','canalizacao','electricidade','pintura','carpintaria','limpeza','tecnologia'].includes(normalizeText(card.dataset.cat)):normalizeText(card.dataset.cat)===active);
-    const show=categoryMatches&&(!query||searchable.includes(query));card.hidden=!show;if(show)visible++;
+    const categoryMatches=active==='todos'||cardMatchesCategory(card,active);
+    const queryMatches=!query||(searchedCategory?cardMatchesCategory(card,searchedCategory):normalizeText(card.querySelector('h3')?.textContent||'').includes(query));
+    const show=categoryMatches&&queryMatches;card.hidden=!show;if(show)visible++;
   });
   const empty=document.getElementById('empty'),grid=document.getElementById('cards'),count=document.getElementById('resultCount');
   if(!providersLoaded){empty.hidden=true;return}
